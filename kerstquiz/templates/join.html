@@ -32,6 +32,11 @@
   </main>
 <script>
 let selectedAvatar=null;
+let refreshing=false;
+
+function savedPlayerId(){try{return localStorage.getItem('kerstquiz-player-id')}catch(error){return null}}
+function savePlayerId(playerId){try{localStorage.setItem('kerstquiz-player-id',playerId)}catch(error){}}
+function clearPlayerId(){try{localStorage.removeItem('kerstquiz-player-id')}catch(error){}}
 
 document.querySelectorAll('.avatar-choice').forEach(button=>{
   button.addEventListener('click',()=>{
@@ -72,7 +77,7 @@ async function join(){
     const response=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.querySelector('#name').value,avatar:selectedAvatar})});
     const data=await response.json();
     if(!response.ok){error.textContent=data.error;loadAvatars();return}
-    try{localStorage.setItem('kerstquiz-player-id',data.player_id)}catch(storageError){}
+    savePlayerId(data.player_id);
     document.querySelector('#signup').hidden=true;document.querySelector('#game').hidden=false;
     refresh();
   }catch(networkError){error.textContent='Geen verbinding met de quizserver. Probeer opnieuw.'}
@@ -115,79 +120,103 @@ function showPlayer(player){
 }
 
 async function refresh(){
-  let data;
+  if(refreshing)return;
+  refreshing=true;
   try{
-    const response=await fetch('/api/state');
-    if(!response.ok)throw new Error('Verbinding tijdelijk niet beschikbaar.');
-    data=await response.json();
-  }catch(error){
-    const status=document.querySelector('#status');status.className='feedback error';
-    status.textContent='⚠️ Verbinding kwijt. Opnieuw verbinden…';
-    return;
-  }
-  if(!data.player&&document.querySelector('#signup').hidden){
-    const playerId=localStorage.getItem('kerstquiz-player-id');
-    if(playerId){
-      try{
-        const reconnectResponse=await fetch('/api/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player_id:playerId})});
-        if(reconnectResponse.ok)return refresh();
-      }catch(error){}
-      localStorage.removeItem('kerstquiz-player-id');
+    let response,data;
+    try{
+      response=await fetch('/api/state');
+      if(!response.ok)throw new Error('Verbinding tijdelijk niet beschikbaar.');
+      data=await response.json();
+    }catch(error){
+      const status=document.querySelector('#status');status.className='feedback error';
+      status.textContent='⚠️ Verbinding kwijt. Opnieuw verbinden…';
+      return;
     }
-    document.querySelector('#game').hidden=true;document.querySelector('#signup').hidden=false;
-    document.querySelector('#join-error').textContent='Je spelersessie is niet meer beschikbaar. Login opnieuw.';
-    return;
-  }
-  const area=document.querySelector('#answers');
-  if(data.player)showPlayer(data.player);
-  const status=document.querySelector('#status');
-  if(data.phase==='reveal'||data.phase==='finished'){
-    area.replaceChildren();area.dataset.questionId='';
-    status.className='feedback success';
-    if(data.phase==='finished'&&data.rank){
-      const place=data.rank===1?'1e':`${data.rank}e`;
-      status.textContent=`🏆 Je bent ${place} geworden!`;
-    }else if(data.phase==='reveal'&&data.player_result){
-      const place=data.rank===1?'1e':`${data.rank}e`;
-      status.textContent=data.player_result.correct
-        ?`✅ Goed! +${data.player_result.points} punten. Je staat ${place} van ${data.participant_count}.`
-        :`❌ Niet goed. 0 punten. Je staat ${place} van ${data.participant_count}.`;
-    }else if(data.phase==='reveal')status.textContent='⏱️ Tijd is om! Je hebt geen antwoord verstuurd.';
-    else status.textContent='De quiz is afgelopen.';
-    return;
-  }
-  if(data.phase==='lobby'&&data.player){
-    area.replaceChildren();area.dataset.questionId='';
-    status.className='feedback';status.textContent='Klaar voor het spel. Wacht op de quizmaster.';
-    return;
-  }
-  if(area.dataset.questionId!==questionId){
-    area.replaceChildren();area.dataset.questionId=questionId;
-    if(data.question&&!data.answered&&data.question.type==='multiple_choice'){
-      data.question.choices.forEach((choice,index)=>{
-        const button=document.createElement('button');
-      button.className=`answer-option answer-option-${index%4}`;
-        button.textContent=choice;button.onclick=()=>send(choice);area.append(button);
-      });
-    }else if(data.question&&!data.answered){
-      const input=document.createElement('input');input.id='guess';input.type='number';input.step='any';input.inputMode='decimal';input.placeholder='Jouw antwoord';
-      const button=document.createElement('button');button.textContent='Verstuur';button.onclick=()=>send(input.value);input.addEventListener('keydown',event=>{if(event.key==='Enter')send(input.value)});area.append(input,button);
+    if(!data.player&&document.querySelector('#signup').hidden){
+      const playerId=savedPlayerId();
+      if(playerId){
+        try{
+          const reconnectResponse=await fetch('/api/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player_id:playerId})});
+          if(reconnectResponse.ok){
+            response=await fetch('/api/state');
+            if(response.ok)data=await response.json();
+          }else clearPlayerId();
+        }catch(error){
+          const status=document.querySelector('#status');status.className='feedback error';
+          status.textContent='⚠️ Opnieuw verbinden lukt niet. Controleer de verbinding.';
+          return;
+        }
+      }
+      if(!data.player){
+        clearPlayerId();
+        document.querySelector('#game').hidden=true;document.querySelector('#signup').hidden=false;
+        document.querySelector('#join-error').textContent='Je spelersessie is niet meer beschikbaar. Login opnieuw.';
+        return;
+      }
     }
+    const area=document.querySelector('#answers');
+    if(data.player)showPlayer(data.player);
+    const status=document.querySelector('#status');
+    if(data.phase==='reveal'||data.phase==='finished'){
+      area.replaceChildren();area.dataset.questionId='';
+      status.className='feedback success';
+      if(data.phase==='finished'&&data.rank){
+        const place=data.rank===1?'1e':`${data.rank}e`;
+        status.textContent=`🏆 Je bent ${place} geworden!`;
+      }else if(data.phase==='reveal'&&data.player_result){
+        const place=data.rank===1?'1e':`${data.rank}e`;
+        if(data.result_type==='location'){
+          const distance=data.player_result.distance_km||0;
+          const distanceText=distance<1?`${Math.round(distance*1000)} meter`:`${Math.round(distance)} km`;
+          status.textContent=data.player_result.correct
+            ?`✅ Precies goed! +${data.player_result.points} punten. Je staat ${place} van ${data.participant_count}.`
+            :`📍 ${distanceText} ernaast. +${data.player_result.points} punten. Je staat ${place} van ${data.participant_count}.`;
+        }else{
+          status.textContent=data.player_result.correct
+            ?`✅ Goed! +${data.player_result.points} punten. Je staat ${place} van ${data.participant_count}.`
+            :`❌ Niet goed. 0 punten. Je staat ${place} van ${data.participant_count}.`;
+        }
+      }else if(data.phase==='reveal')status.textContent='⏱️ Tijd is om! Je hebt geen antwoord verstuurd.';
+      else status.textContent='De quiz is afgelopen.';
+      return;
+    }
+    if(data.phase==='lobby'&&data.player){
+      area.replaceChildren();area.dataset.questionId='';
+      status.className='feedback';status.textContent='Klaar voor het spel. Wacht op de quizmaster.';
+      return;
+    }
+    const questionId=data.question?.id||'';
+    if(area.dataset.questionId!==questionId){
+      area.replaceChildren();area.dataset.questionId=questionId;
+      if(data.question&&!data.answered&&['multiple_choice','location'].includes(data.question.type)){
+        data.question.choices.forEach((choice,index)=>{
+          const button=document.createElement('button');
+          button.className=`answer-option answer-option-${index%4}`;
+          button.textContent=choice;button.onclick=()=>send(choice);area.append(button);
+        });
+      }else if(data.question&&!data.answered){
+        const input=document.createElement('input');input.id='guess';input.type='number';input.step='any';input.inputMode='decimal';input.placeholder='Jouw antwoord';
+        const button=document.createElement('button');button.textContent='Verstuur';button.onclick=()=>send(input.value);input.addEventListener('keydown',event=>{if(event.key==='Enter')send(input.value)});area.append(input,button);
+      }
+    }
+    area.querySelectorAll('button,input').forEach(control=>{
+      control.disabled=data.phase==='paused'||data.answered;
+    });
+    if(data.answered){status.className='feedback success';status.textContent='✅ Antwoord ontvangen! Wacht op de rest…'}
+    else if(data.phase==='paused'){status.className='feedback';status.textContent='Quiz gepauzeerd. Wacht even.'}
+    else{status.textContent='';status.className='feedback'}
+  }finally{
+    refreshing=false;
   }
-  area.querySelectorAll('button,input').forEach(control=>{
-    control.disabled=data.phase==='paused'||data.answered;
-  });
-  if(data.answered){status.className='feedback success';status.textContent='✅ Antwoord ontvangen! Wacht op de rest…'}
-  else if(data.phase==='paused'){status.className='feedback';status.textContent='Quiz gepauzeerd. Wacht even.'}
-  else{status.textContent='';status.className='feedback'}
 }
 
 async function restorePlayer(){
-  const playerId=localStorage.getItem('kerstquiz-player-id');
+  const playerId=savedPlayerId();
   if(!playerId)return;
   try{
     const response=await fetch('/api/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player_id:playerId})});
-    if(!response.ok){localStorage.removeItem('kerstquiz-player-id');return}
+    if(!response.ok){clearPlayerId();return}
     document.querySelector('#signup').hidden=true;document.querySelector('#game').hidden=false;
     refresh();
   }catch(error){document.querySelector('#join-error').textContent='Geen verbinding met de quizserver.'}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="title desc">
+  <title id="title">Het Colosseum bij zonsondergang</title>
+  <desc id="desc">Illustratie van een groot Romeins amfitheater met bogen.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#435778"/><stop offset="1" stop-color="#efa06f"/></linearGradient>
+    <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#f0c98e"/><stop offset="1" stop-color="#ad704a"/></linearGradient>
+  </defs>
+  <rect width="1000" height="560" rx="28" fill="url(#sky)"/>
+  <circle cx="790" cy="126" r="56" fill="#ffdfa0" opacity=".9"/>
+  <path d="M0 430Q250 380 520 428T1000 414V560H0Z" fill="#65734f"/>
+  <path d="M165 411Q167 157 502 145Q833 157 835 411Z" fill="url(#stone)" stroke="#85573e" stroke-width="15"/>
+  <path d="M199 295Q200 189 502 178Q800 188 801 295" fill="none" stroke="#8c5d42" stroke-width="10"/>
+  <g fill="#704b3a" stroke="#f2cd96" stroke-width="7">
+    <path d="M220 398v-71q0-34 34-34t34 34v71zm123 0v-83q0-37 38-37t38 37v83zm166 0v-89q0-40 42-40t42 40v89zm166 0v-83q0-37 38-37t38 37v83z"/>
+    <path d="M282 274v-50q0-27 28-27t28 27v50zm121-20v-54q0-29 31-29t31 29v54zm140 0v-54q0-29 31-29t31 29v54zm121 20v-50q0-27 28-27t28 27v50z"/>
+  </g>
+  <path d="M161 411h678M197 300h609M273 194h457" stroke="#f6d8a8" stroke-width="14"/>
+  <g fill="#fff1ce"><rect x="99" y="384" width="10" height="48"/><rect x="881" y="380" width="10" height="50"/><circle cx="312" cy="454" r="4"/><circle cx="720" cy="462" r="5"/></g>
+</svg>

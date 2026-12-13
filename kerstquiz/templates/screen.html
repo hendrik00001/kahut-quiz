@@ -20,17 +20,23 @@
       <strong>Scan de QR-code</strong>
       <img id="join-qr" alt="QR-code om deel te nemen">
     </section>
+    <section id="lobby-roster" class="lobby-roster" hidden>
+      <h2>Deelnemers klaar</h2>
+      <ul id="lobby-player-list"></ul>
+    </section>
     <div id="choices" class="tv-choices"></div>
     <img id="image" class="tv-media" alt="Afbeelding bij de vraag" hidden>
     <video id="video" class="tv-media" controls playsinline hidden></video>
     <audio id="audio" controls hidden></audio>
+    <p id="music-credit" class="music-credit" hidden></p>
+    <p id="media-note" class="media-note" role="status" hidden></p>
     <p id="correct-answer" class="tv-correct" hidden></p>
     <ol id="results" class="tv-results" hidden></ol>
     <div id="vote-counts" class="vote-counts" hidden></div>
     <ol id="podium" class="podium" hidden></ol>
   </main>
 <script>
-let introContext=null,introTimer=null,introNodes=[];
+let introContext=null,introTimer=null,introNodes=[],audioUnlocked=false;
 function playIntroPhrase(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return;
@@ -44,6 +50,7 @@ function playIntroPhrase(){
     oscillator.type='triangle';oscillator.frequency.value=frequency;
     gain.gain.setValueAtTime(.0001,noteStart);gain.gain.exponentialRampToValueAtTime(.075,noteStart+.025);gain.gain.exponentialRampToValueAtTime(.0001,noteStart+.2);
     oscillator.connect(gain);gain.connect(introContext.destination);oscillator.start(noteStart);oscillator.stop(noteStart+.21);introNodes.push(oscillator);
+    oscillator.onended=()=>{introNodes=introNodes.filter(activeNode=>activeNode!==oscillator)};
   });
 }
 function stopIntroMusic(){
@@ -52,6 +59,7 @@ function stopIntroMusic(){
   const button=document.querySelector('#intro-music-button');button.textContent='▶ Speel vrolijk kerstintro';
 }
 function toggleIntroMusic(){
+  audioUnlocked=true;
   const button=document.querySelector('#intro-music-button');
   if(introTimer){stopIntroMusic();return}
   playIntroPhrase();introTimer=setInterval(playIntroPhrase,3000);button.textContent='⏸ Stop intro';
@@ -60,19 +68,42 @@ function showMedia(question){
   const image=document.querySelector('#image');
   const video=document.querySelector('#video');
   const audio=document.querySelector('#audio');
+  const credit=document.querySelector('#music-credit');
+  const mediaNote=document.querySelector('#media-note');
   image.hidden=!question.image;
   video.hidden=!question.video;
   audio.hidden=!(question.audio||question.music_url);
+  credit.hidden=!question.music_credit;
+  credit.replaceChildren();
+  if(question.music_credit){
+    if(question.deezer_link){
+      const link=document.createElement('a');link.href=question.deezer_link;link.target='_blank';link.rel='noopener';link.textContent=`Muziek: ${question.music_credit} · Deezer`;
+      credit.append(link);
+    }else credit.textContent=`Muziek: ${question.music_credit}`;
+  }
+  mediaNote.hidden=true;
+  if(question.music_preview_pending){
+    mediaNote.hidden=false;
+    mediaNote.textContent='Muziekpreview nu niet beschikbaar. De quizvraag blijft gewoon speelbaar.';
+  }
   if(question.image)image.src='/static/images/'+question.image;
   if(question.video){video.src='/static/videos/'+question.video;video.load()}
-  if(question.audio||question.music_url){audio.src=question.music_url||('/static/audio/'+question.audio);audio.load()}
+  if(question.audio||question.music_url){
+    audio.src=question.music_url||('/static/audio/'+question.audio);audio.load();
+    if(audioUnlocked)audio.play().catch(()=>{
+      mediaNote.hidden=false;mediaNote.textContent='Tik op afspelen om het muziekfragment te horen.';
+    });
+  }
 }
 function render(state){
   const q=state.question;
   const stage=state.phase==='finished'?'finished':q?`${q.id}-${state.phase}`:'lobby';
   const main=document.querySelector('#tv');
   const newStage=main.dataset.stage!==stage;
+  const questionKey=q?.id||'';
+  const questionChanged=main.dataset.questionId!==questionKey;
   if(newStage)main.dataset.stage=stage;
+  if(questionChanged)main.dataset.questionId=questionKey;
   const prompt=document.querySelector('#prompt');
   const instruction=document.querySelector('#instruction');
   const countdown=document.querySelector('#countdown');
@@ -84,6 +115,7 @@ function render(state){
   const answerProgress=document.querySelector('#answer-progress');
   const correctAnswer=document.querySelector('#correct-answer');
   const joinPanel=document.querySelector('#join-panel');
+  const lobbyRoster=document.querySelector('#lobby-roster');
   const introScene=document.querySelector('#intro-scene');
   const introButton=document.querySelector('#intro-music-button');
   introScene.hidden=state.phase!=='lobby';
@@ -91,17 +123,35 @@ function render(state){
   if(state.phase!=='lobby'&&introTimer)stopIntroMusic();
   joinPanel.hidden=state.phase==='finished';
   joinPanel.classList.toggle('compact',state.phase!=='lobby'&&state.phase!=='finished');
+  lobbyRoster.hidden=state.phase!=='lobby';
+  if(state.phase==='lobby'){
+    const list=document.querySelector('#lobby-player-list');list.replaceChildren();
+    (state.lobby_players||[]).forEach(player=>{
+      const item=document.createElement('li'),image=document.createElement('img'),name=document.createElement('span');
+      image.className='avatar-mini';image.src=`/static/avatars/${player.avatar}.svg`;image.alt='';name.textContent=player.name;item.append(image,name);list.append(item);
+    });
+    if(!list.children.length){const empty=document.createElement('li');empty.textContent='Nog geen deelnemers aangemeld';list.append(empty)}
+  }
   if(newStage){
     choices.replaceChildren();podium.replaceChildren();results.replaceChildren();
     results.hidden=true;
-    document.querySelector('#video').pause();
-    document.querySelector('#audio').pause();
     voteCounts.hidden=true;voteCounts.replaceChildren();
     answerProgress.hidden=true;
+    correctAnswer.hidden=true;
+  }
+  if(questionChanged){
+    document.querySelector('#video').pause();
+    document.querySelector('#audio').pause();
     document.querySelector('#image').hidden=true;
     document.querySelector('#video').hidden=true;
     document.querySelector('#audio').hidden=true;
-    correctAnswer.hidden=true;
+    document.querySelector('#music-credit').hidden=true;
+    document.querySelector('#media-note').hidden=true;
+    main.dataset.mediaSignature='';
+  }
+  if(state.phase==='reveal'){
+    document.querySelector('#video').pause();
+    document.querySelector('#audio').pause();
   }
   if(state.phase==='finished'){
     if(!newStage)return;
@@ -120,6 +170,7 @@ function render(state){
   }
   podium.hidden=true;
   if(!q){
+    main.dataset.mediaSignature='';
     if(newStage){round.textContent='Maak je klaar…';prompt.textContent='Welkom!';instruction.textContent='';countdown.textContent='';results.hidden=true;correctAnswer.hidden=true}
     return;
   }
@@ -130,10 +181,18 @@ function render(state){
     (q.choices||[]).forEach((choice,index)=>{
       const item=document.createElement('div');
       item.className='tv-choice';
-      item.textContent=`${String.fromCharCode(65+index)}. ${choice}`;
+      item.textContent=`${String.fromCharCode(65+index)}. ${typeof choice==='object'?choice.label:choice}`;
       choices.append(item);
     });
-    showMedia(q);
+  }
+  const mediaSignature=[q.id,q.image,q.video,q.audio,q.music_url,q.music_credit].join('|');
+  if(main.dataset.mediaSignature!==mediaSignature){main.dataset.mediaSignature=[q.id,q.image,q.video,q.audio,q.music_url].join('|');showMedia(q)}
+  const musicCredit=document.querySelector('#music-credit');
+  musicCredit.hidden=state.phase!=='reveal'||!q.music_credit;
+  if(!musicCredit.hidden){
+    musicCredit.replaceChildren();
+    if(q.deezer_link){const link=document.createElement('a');link.href=q.deezer_link;link.target='_blank';link.rel='noopener';link.textContent=`Muziek: ${q.music_credit} · Deezer`;musicCredit.append(link)}
+    else musicCredit.textContent=`Muziek: ${q.music_credit}`;
   }
   if(state.phase==='answering'||state.phase==='paused'){
     answerProgress.hidden=false;
@@ -148,8 +207,8 @@ function render(state){
     countdown.classList.remove('urgent');
     countdown.classList.add('paused');
   }else if(state.phase==='reveal'&&newStage){
-    const estimate=q.type==='estimate';
-    round.textContent=estimate?'🏅 Wie zat het dichtst bij? 🏅':'🎉 Antwoorden binnen — uitslag 🎉';
+    const estimate=q.type==='estimate',location=q.type==='location';
+    round.textContent=estimate||location?'🏅 Wie zat het dichtst bij? 🏅':'🎉 Antwoorden binnen — uitslag 🎉';
     countdown.textContent='';
     instruction.textContent='';
     correctAnswer.hidden=false;
@@ -167,7 +226,7 @@ function render(state){
         voteCounts.append(item);
       });
     }
-    const closestDifference=estimate?state.results.find(result=>result.answered)?.difference:null;
+    const closestDifference=(estimate||location)?state.results.find(result=>result.answered)?.difference:null;
     state.results.forEach((result,index)=>{
       const item=document.createElement('li'),image=document.createElement('img'),label=document.createElement('span');
       let outcome;
@@ -176,8 +235,11 @@ function render(state){
         const answer=Number(result.answer),answerText=Number.isInteger(answer)?String(answer):answer.toFixed(1);
         const distance=result.difference===0?'precies goed':`${result.difference} ernaast`;
         outcome=`${answerText} — ${distance} — +${result.points} punten (totaal ${result.total_score})`;
+      }else if(location){
+        const distance=result.difference===0?'precies goed':`${Math.round(result.difference)} km ernaast`;
+        outcome=`${result.answer} — ${distance} — +${result.points} punten (totaal ${result.total_score})`;
       }else outcome=result.correct?`✅ Goed! +${result.points} punten (totaal ${result.total_score})`:`❌ Fout (totaal ${result.total_score})`;
-      if(estimate&&result.answered&&result.difference===closestDifference)item.className='closest-guess';
+      if((estimate||location)&&result.answered&&result.difference===closestDifference)item.className='closest-guess';
       image.className='avatar-mini';image.src=`/static/avatars/${result.avatar}.svg`;image.alt='';
       label.textContent=`${result.name} — ${outcome}`;item.append(image,label);
       results.append(item);

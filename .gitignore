@@ -4,6 +4,7 @@ __pycache__/
 *.egg-info/
 .env
 config/settings.json
+config/secrets.json
 logs/*.log
 data/played_questions.json
 data/played_questions.tmp

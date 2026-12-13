@@ -14,6 +14,7 @@ from flask import Flask, jsonify, render_template, request, session
 
 from kerstquiz.config import load_quiz, load_settings
 from kerstquiz.question_bank import select_game, validate_bank
+from kerstquiz.scoring import distance_km, location_points
 from kerstquiz.state import QuizState
 
 LOGGER = logging.getLogger(__name__)
@@ -122,7 +123,7 @@ def create_app() -> Flask:
             }
         session["player_id"] = player_id
         session.permanent = True
-        LOGGER.info("Deelnemer aangemeld: %s", name)
+        LOGGER.info("Deelnemer aangemeld")
         return jsonify(ok=True, player_id=player_id)
 
     @app.post("/api/reconnect")
@@ -164,6 +165,7 @@ def create_app() -> Flask:
                 player_result = {
                     "correct": response["correct"],
                     "points": response["points"],
+                    "distance_km": response.get("difference"),
                 }
         return jsonify(
             question=question,
@@ -180,6 +182,7 @@ def create_app() -> Flask:
             ),
             title=state.quiz["title"],
             finished=phase == "finished",
+            result_type=(result_question["type"] if result_question else None),
         )
 
     @app.get("/screen")
@@ -213,6 +216,10 @@ def create_app() -> Flask:
             else None
         )
         results = state.reveal_results() if phase == "reveal" else []
+        if phase == "reveal" and active_question:
+            full_question = state.quiz["questions"][state.question_index]
+            active_question["music_credit"] = full_question.get("music_credit")
+            active_question["deezer_link"] = full_question.get("deezer_link")
         return jsonify(
             question=active_question,
             phase=phase,
@@ -232,6 +239,13 @@ def create_app() -> Flask:
             ),
             option_counts=state.answer_counts() if phase == "reveal" else {},
             leaderboard=state.leaderboard() if phase == "finished" else [],
+            lobby_players=(
+                [
+                    {"name": player["name"], "avatar": player["avatar"]}
+                    for player in state.players.values()
+                ]
+                if phase == "lobby" else []
+            ),
             title=state.quiz["title"],
             index=state.question_index,
             total=len(state.quiz["questions"]),
@@ -264,7 +278,24 @@ def create_app() -> Flask:
                 return jsonify(error="Vul eerst een antwoord in."), 400
             question_data = state.quiz["questions"][state.question_index]
             correct = question_data["answer"]
-            if question["type"] == "estimate":
+            difference = None
+            if question["type"] == "location":
+                selected_label = str(raw).strip()
+                choices = {
+                    choice["label"]: choice for choice in question_data["choices"]
+                }
+                if selected_label not in choices:
+                    return jsonify(error="Kies een plaats uit de lijst."), 400
+                target = choices[correct]
+                difference = distance_km(choices[selected_label], target)
+                points = location_points(
+                    difference,
+                    float(question_data.get("maximum_distance_km", 2000)),
+                    state.speed_multiplier(),
+                )
+                is_correct = selected_label == correct
+                raw = selected_label
+            elif question["type"] == "estimate":
                 try:
                     submitted = float(raw)
                     if not math.isfinite(submitted):
@@ -296,6 +327,7 @@ def create_app() -> Flask:
                 "correct": is_correct,
                 "points": points,
                 "awarded": False,
+                "difference": difference,
             }
             state.maybe_reveal()
         return jsonify(ok=True)
@@ -324,7 +356,7 @@ def create_app() -> Flask:
         with state.lock:
             if state.started:
                 return jsonify(error="Deze quiz is al gestart."), 409
-            if not state.players:
+            if not state.active_players():
                 return jsonify(error="Wacht eerst tot er deelnemers zijn."), 409
             if not state.game_prepared:
                 state.quiz = select_game(state.question_bank)

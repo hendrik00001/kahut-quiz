@@ -6,14 +6,13 @@ antwoorden op hun eigen telefoon.
 
 ## Rollen en schermen
 
-- **Tv-scherm:** toont de volledige vraag, media uit de lokale vragenmap, de timer,
-  het aantal ontvangen antwoorden en na afloop het goede antwoord, de stemmen per
-  antwoordoptie en het tussenklassement. De QR-code staat groot in de lobby en klein
-  rechtsboven tijdens het spel. De QR-code is de aanmeldroute; de losse URL blijft
-  verborgen op het tv-scherm.
-- **Telefoon:** toont bij het aanmelden een lege naam-invoer en vrije portretten.
-  Tijdens een meerkeuzevraag toont de telefoon uitsluitend vier grote antwoordknoppen;
-  bij een schatvraag toont hij een invoerveld. De volledige vraag blijft op de tv.
+- **Tv-scherm:** toont in de lobby de QR-code en lijst met aangemelde deelnemers.
+  Tijdens het spel toont het de volledige vraag, media, timer en antwoordvoortgang.
+  De QR-code wordt dan klein rechtsboven gezet. Na afloop verschijnen het juiste
+  antwoord, de stemmen per optie, tussenstand en uiteindelijk het podium.
+- **Telefoon:** toont bij het aanmelden een lege naam-invoer en vrije avatars. Tijdens
+  een meerkeuze- of locatievraag toont hij alleen vier grote antwoordknoppen; bij een
+  schatvraag toont hij een invoerveld. De volledige vraag blijft op de tv.
 - **Quizmaster:** kan het tv-scherm openen, starten, pauzeren, hervatten, doorgaan,
   eerder beëindigen en na afloop een nieuw spel klaarzetten. Het dashboard toont fase,
   vraagnummer, timer en tussenstand. Acties geven een leesbare melding bij fouten.
@@ -39,22 +38,23 @@ antwoorden op hun eigen telefoon.
 - Een antwoord na nul seconden wordt geweigerd. De telefoon toont **“Tijd is om!”**.
 - Zodra alle actieve deelnemers hebben geantwoord, stopt de timer direct en opent de
   uitslag. De Quizmaster kan ook pauzeren; de timer staat dan stil.
-- Een juist meerkeuzeantwoord levert tussen 500 en 1000 punten op, afhankelijk van de
-  resterende tijd. Een fout antwoord levert nul punten op. Bij schatvragen telt zowel
-  de afstand tot het juiste antwoord als de snelheid mee; een antwoord buiten de
-  ingestelde tolerantie krijgt nul punten.
+- Een juist antwoord levert tussen 500 en 1000 punten op, afhankelijk van de
+  resterende tijd. Een fout meerkeuzeantwoord levert nul punten op. Schatvragen geven
+  meer punten naarmate het antwoord dichter bij het juiste getal ligt. Locatievragen
+  geven meer punten naarmate de gekozen stad dichter bij de juiste stad ligt.
 - Voor de uitslag ziet niemand op de telefoon of het antwoord goed was. Na de ronde
   ziet de speler goed/fout, de punten en de huidige plaats. De tv toont per optie het
   aantal stemmen en markeert het goede antwoord.
 
 ## Spelverloop en vragenbank
 
-- De lokale JSON-vragenbank bevat minimaal 80 unieke vragen. De applicatie controleert
+- De lokale JSON-vragenbank bevat 92 unieke vragen. De applicatie controleert
   bij het starten of ids, vier unieke antwoordkeuzes, antwoordwaarden en schattoleranties
   geldig zijn.
-- Een spel kiest maximaal 20 willekeurige vragen uit de bank, met standaard 45 seconden
-  per vraag zodat een quiz met tussenstanden en familiegesprek ongeveer een half uur
-  kan vullen. De historie wordt lokaal
+- Een spel kiest 20 vragen uit de bank. De selectie bevat waar beschikbaar een
+  locatievraag, schatvraag en luistervraag en spreidt de categorieën. Met standaard 45
+  seconden per vraag plus handmatige overgangen is de quiz bedoeld voor ongeveer een
+  half uur. De historie wordt lokaal
   bijgehouden in `data/played_questions.json`, dat niet naar Git wordt opgeslagen.
   Ongebruikte vragen worden eerst gekozen. Als de bank opgebruikt is, begint een nieuwe
   ronde door de bank en worden de vragen uit het direct vorige spel overgeslagen.
@@ -65,15 +65,22 @@ antwoorden op hun eigen telefoon.
   **Nieuw spel starten** zet alle scores en antwoorden op nul, laat deelnemers
   aangemeld en klaarstaan, en kiest een nieuwe set vragen.
 
-## Media en bekende beperking
+## Media en netwerkafhankelijkheid
 
-- De startpagina heeft een geanimeerd winterbeeld en een zelfgemaakt kort deuntje.
+- Het tv-scherm heeft een geanimeerd winterbeeld en een zelfgemaakt introdeuntje. De
+  Quizmaster klikt eenmalig op de introknop om geluid in de browser toe te staan.
   Vraagafbeeldingen, lokale video en lokale audio kunnen op het tv-scherm worden
   afgespeeld. Mediabestanden worden bij het starten op aanwezigheid gecontroleerd.
-- Een `music_url` wordt op dit moment als vaste link gebruikt. Automatisch opnieuw
-  ophalen van Deezer-previewlinks en een reeks kant-en-klare luistervragen zijn nog
-  niet ingebouwd. Gebruik voorlopig een lokaal audiobestand of controleer een vaste
-  previewlink voor de quiz.
+- Vier muziekvragen gebruiken Deezer-zoekopdrachten. De server ververst previewlinks
+  bij het starten en daarna iedere vier uur op de achtergrond. Dit vraagt internet op
+  de quizserver; bij een Deezer-storing blijft de quiz draaien en meldt het tv-scherm
+  dat de preview ontbreekt.
+- Lokale instellingen staan in `config/settings.json`; de quizmaster-pincode staat
+  apart in `config/secrets.json`. Oudere installaties met de pincode in settings
+  blijven voorlopig werken.
+- De quizstatus staat tijdens het draaien in het geheugen. Een serverstop of herstart
+  wist deelnemers en scores; de lokale vragenhistorie blijft bewaard. `logs/info.log`
+  en `logs/error.log` bevatten gescheiden informatie- en foutmeldingen.
 
 ## Test- en wijzigingsafspraken
 

@@ -24,3 +24,14 @@ body:has(#controls) #now{min-height:1.5em;margin:8px}
 body:has(#controls) #scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 14px;padding-left:28px}
 body:has(#controls) #scores li{padding:3px}
 @media(max-width:600px){.tv-intro-scene{width:94vw;max-height:28vh;border-radius:16px}body:has(#controls)>main{padding:16px}body:has(#controls) .row button{font-size:.98rem;padding:11px 13px}}
+/* TV roster and audio status. */
+.lobby-roster{width:min(720px,94%);margin:14px auto;padding:10px 18px;border:1px solid #ffffff30;border-radius:20px;background:#082a22aa}
+.lobby-roster h2{font-size:clamp(1.35rem,2.4vw,2rem);margin:.35em}
+#lobby-player-list{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:8px 0}
+#lobby-player-list li{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#f8f2e8;color:#102b22;font-weight:750}
+#lobby-player-list .avatar-mini{width:34px;height:34px;margin:0}
+.music-credit,.media-note{margin:5px auto;padding:7px 12px;border-radius:10px;background:#f8f2e8;color:#102b22;font-weight:650}
+.music-credit a{color:#102b22}
+.media-note{background:#f2c879}
+.tv-countdown{font-size:clamp(1.6rem,4vw,3rem);font-weight:900}
+.tv-countdown.urgent{color:#ffdc76;text-shadow:0 0 16px #f45b52}

@@ -6,43 +6,48 @@ KERSTQUIZ GEBRUIKEN EN TESTEN
    telefoons naar het juiste adres wijst. Als automatische detectie niet lukt, vul
    het wifi-adres in bij `advertise_host` in config/settings.json.
 3. Open op de quizmaster-laptop http://<ip-van-de-laptop>:8000/quizmaster.
-4. Log in met de pincode uit config/settings.json. De QR-code staat op het tv-scherm.
+4. Log in met de pincode uit config/secrets.json. De QR-code staat op het tv-scherm.
 5. Deelnemers moeten hetzelfde wifi-netwerk gebruiken. Ze kiezen een unieke naam en
    een vrij comic-portret; zowel namen als portretten kunnen maar één keer worden
    gebruikt. Het gekozen portret blijft tijdens het spelen zichtbaar.
-6. De statusknop toont de quizfase en het huidige vraagnummer. Klik op "Quiz starten"
-   en daarna na elke uitslag op "Volgende vraag". Per spel worden 20 vragen gekozen
-   uit de vragenbank van minimaal 80 vragen. Een lokale historie voorkomt herhaling
-   totdat de bank is gebruikt; daarna wordt de set van het vorige spel overgeslagen.
-   Met "Pauzeren" bevriest de timer; klik op "Hervatten" om verder te gaan.
-   De volledige vraag komt op de tv; de telefoon toont alleen de antwoordmogelijkheid.
-   De tv toont hoeveel antwoorden binnen zijn. Als alle actieve deelnemers hebben
-   geantwoord, verschijnt direct de uitslag. De telefoons geven een piepje in de
-   laatste 10 seconden; tik bij Login om het geluid toe te staan.
-   De uitslag verschijnt op de tv zodra iedereen heeft geantwoord of de tijd om is.
-   Bij schatvragen toont de tv wie het dichtst bij zat, de antwoorden en de scores.
-   Een juist meerkeuzeantwoord geeft 500–1000 punten op basis van de resterende tijd;
-   een fout antwoord geeft nul punten. Na de uitslag toont de telefoon goed/fout en
-   de huidige plaats. Vernieuwen herstelt de deelnemer zolang de quizserver draait.
-7. Met "Quiz beëindigen" kun je eerder stoppen; de tv toont dan dezelfde eindstand.
-   Na afloop staan de nummers 1, 2 en 3 op het tv-scherm. "Nieuw spel starten" reset
-   scores en antwoorden, laat de deelnemers aangemeld en zet een nieuwe vragenronde
-   klaar; klik daarna op "Quiz starten".
+6. Wacht tot de deelnemers op de tv in de lobby verschijnen. "Quiz starten" wordt
+   actief zodra iemand is ingelogd. Tijdens het spel staan alleen de acties die op dat
+   moment logisch zijn in beeld. Na elke uitslag klik je op "Volgende vraag".
+   "Pauzeren" bevriest de timer; daarna kun je hervatten.
+7. Elk spel bevat 20 gevarieerde vragen uit een lokale bank van 92: meerkeuze-,
+   schat-, locatie- en muziekvragen. Een lokale historie voorkomt herhaling tot de
+   vragenbank is doorlopen.
+8. De tv toont de volledige vraag, media, timer en ontvangen antwoorden. De telefoon
+   toont alleen de antwoordknoppen of het schatantwoord. Na een tik wordt het antwoord
+   direct vergrendeld. De uitslag verschijnt zodra alle actieve spelers hebben
+   geantwoord of de timer afloopt. Na de uitslag toont de telefoon goed/fout, punten
+   en de plek in het klassement. Vernieuwen herstelt de speler zolang de server draait.
+9. Locatievragen tonen vier steden. Een keuze dichter bij de juiste stad levert meer
+   punten op. Een snel juist meerkeuzeantwoord kan 500–1000 punten opleveren; een fout
+   meerkeuzeantwoord geeft nul punten.
+10. Klik op het tv-scherm op "Speel vrolijk kerstintro" om het geluid toe te staan.
+    Muziekfragmenten spelen daarna op de tv. De telefoon maakt geen geluid.
+    Deezer-previewlinks worden bij het starten en daarna iedere vier uur ververst.
+    Als internet of Deezer niet beschikbaar is, verschijnt een melding en kan de quiz
+    gewoon doorgaan.
+11. "Quiz beëindigen" toont de eindstand en top 3. "Nieuw spel starten" reset de
+    scores, houdt de deelnemers aangemeld en zet een nieuwe vragenronde klaar.
 
 VRAGEN AANPASSEN
 Pas data/quiz.json aan. De titel van de quiz staat bovenaan in `title`. De vragenbank
 moet minimaal 80 geldige vragen hebben. Elke vraag heeft een unieke id en type. Gebruik
-multiple_choice met choices/answer of estimate met een numeriek answer/tolerance.
+multiple_choice met choices/answer, estimate met een numeriek answer/tolerance of
+location met vier plaatskeuzes met latitude/longitude en een answer-label.
 De prompt wordt op het tv-scherm getoond; telefoons tonen alleen de antwoordknoppen.
 Gebruik optionele velden `instruction` en `time_limit` (seconden, standaard 45).
-Punten stel je in met `points`; de voorbeeldvragen gebruiken 10 punten. Een juiste
-schatting krijgt meer punten naarmate die dichter bij `answer` ligt.
+Punten stel je in met `points` (standaard maximaal 1000 voor meerkeuze en schatvragen).
+Schatvragen gebruiken `tolerance`; locatievragen kunnen `maximum_distance_km` instellen.
 Voor media kun je optionele velden gebruiken: `image` verwijst naar een bestand in
 kerstquiz/static/images, `video` naar kerstquiz/static/videos en `audio` naar
-kerstquiz/static/audio. `music_url` kan een vaste audio-preview-URL bevatten, maar
-Deezer-links worden nog niet automatisch vernieuwd. Controleer zo'n link vooraf of
-gebruik een lokaal audiobestand. De bestanden en links moeten bereikbaar zijn vanaf
-het tv-scherm.
+kerstquiz/static/audio. Voor muziekfragmenten gebruik je `deezer_query`, `deezer_title`
+en `deezer_artist`. De server zoekt de track bij Deezer en ververst de previewlink
+periodiek. `music_url` blijft beschikbaar voor eigen audio-links. De tv moet internet
+hebben voor Deezer; de quizserver draait lokaal.
 
 DEBUGGEN IN VISUAL STUDIO CODE
 Kies links Run and Debug > create a launch.json > Python Debugger > Python File.

@@ -1320,6 +1320,336 @@
       "points": 1000,
       "tolerance": 2,
       "time_limit": 45
+    },
+    {
+      "id": "q081",
+      "type": "multiple_choice",
+      "category": "Luisterronde",
+      "prompt": "Welke artiest hoor je in dit kerstfragment?",
+      "instruction": "Luister goed naar de stem",
+      "choices": [
+        "Wham!",
+        "a-ha",
+        "Band Aid",
+        "Duran Duran"
+      ],
+      "answer": "Wham!",
+      "deezer_query": "track:\"Last Christmas\" artist:\"Wham!\"",
+      "deezer_title": "Last Christmas",
+      "deezer_artist": "Wham!",
+      "time_limit": 45
+    },
+    {
+      "id": "q082",
+      "type": "multiple_choice",
+      "category": "Luisterronde",
+      "prompt": "Welk kerstlied hoor je in dit fragment?",
+      "instruction": "Herken het liedje",
+      "choices": [
+        "Jingle Bell Rock",
+        "Let It Snow",
+        "Feliz Navidad",
+        "Rockin' Around the Christmas Tree"
+      ],
+      "answer": "Jingle Bell Rock",
+      "deezer_query": "track:\"Jingle Bell Rock\" artist:\"Bobby Helms\"",
+      "deezer_title": "Jingle Bell Rock",
+      "deezer_artist": "Bobby Helms",
+      "time_limit": 45
+    },
+    {
+      "id": "q083",
+      "type": "multiple_choice",
+      "category": "Luisterronde",
+      "prompt": "Welke zangeres hoor je in dit kerstfragment?",
+      "instruction": "Luister naar de stem",
+      "choices": [
+        "Mariah Carey",
+        "Kelly Clarkson",
+        "Ariana Grande",
+        "Céline Dion"
+      ],
+      "answer": "Mariah Carey",
+      "deezer_query": "track:\"All I Want for Christmas Is You\" artist:\"Mariah Carey\"",
+      "deezer_title": "All I Want for Christmas Is You",
+      "deezer_artist": "Mariah Carey",
+      "time_limit": 45
+    },
+    {
+      "id": "q084",
+      "type": "location",
+      "category": "Wereldsteden",
+      "prompt": "In welke stad staat deze hoge ijzeren toren?",
+      "instruction": "Kies de stad die je denkt dat het is",
+      "image": "eiffeltoren.svg",
+      "choices": [
+        {
+          "label": "Parijs",
+          "latitude": 48.8584,
+          "longitude": 2.2945
+        },
+        {
+          "label": "Londen",
+          "latitude": 51.5007,
+          "longitude": -0.1246
+        },
+        {
+          "label": "Rome",
+          "latitude": 41.8902,
+          "longitude": 12.4922
+        },
+        {
+          "label": "Berlijn",
+          "latitude": 52.5163,
+          "longitude": 13.3777
+        }
+      ],
+      "answer": "Parijs",
+      "maximum_distance_km": 2000,
+      "time_limit": 45
+    },
+    {
+      "id": "q085",
+      "type": "location",
+      "category": "Wereldsteden",
+      "prompt": "In welke stad staat dit beroemde amfitheater?",
+      "instruction": "Kies de stad die je denkt dat het is",
+      "image": "colosseum.svg",
+      "choices": [
+        {
+          "label": "Rome",
+          "latitude": 41.8902,
+          "longitude": 12.4922
+        },
+        {
+          "label": "Athene",
+          "latitude": 37.9715,
+          "longitude": 23.7257
+        },
+        {
+          "label": "Madrid",
+          "latitude": 40.4168,
+          "longitude": -3.7038
+        },
+        {
+          "label": "Parijs",
+          "latitude": 48.8584,
+          "longitude": 2.2945
+        }
+      ],
+      "answer": "Rome",
+      "maximum_distance_km": 2000,
+      "time_limit": 45
+    },
+    {
+      "id": "q086",
+      "type": "multiple_choice",
+      "category": "Luisterronde",
+      "prompt": "Welk nummer hoor je in dit feestelijke kerstfragment?",
+      "instruction": "Herken het liedje",
+      "choices": [
+        "Feliz Navidad",
+        "Merry Christmas Everyone",
+        "Do They Know It's Christmas?",
+        "Wonderful Christmastime"
+      ],
+      "answer": "Feliz Navidad",
+      "deezer_query": "track:\"Feliz Navidad\" artist:\"Jose Feliciano\"",
+      "deezer_title": "Feliz Navidad",
+      "deezer_artist": "José Feliciano",
+      "time_limit": 45
+    },
+    {
+      "id": "q087",
+      "type": "location",
+      "category": "Wereldsteden",
+      "prompt": "In welke stad staat de beroemde Big Ben?",
+      "instruction": "Kies de stad die je denkt dat het is",
+      "choices": [
+        {
+          "label": "Londen",
+          "latitude": 51.5007,
+          "longitude": -0.1246
+        },
+        {
+          "label": "Parijs",
+          "latitude": 48.8584,
+          "longitude": 2.2945
+        },
+        {
+          "label": "Rome",
+          "latitude": 41.8902,
+          "longitude": 12.4922
+        },
+        {
+          "label": "Amsterdam",
+          "latitude": 52.3676,
+          "longitude": 4.9041
+        }
+      ],
+      "answer": "Londen",
+      "maximum_distance_km": 2000,
+      "time_limit": 45
+    },
+    {
+      "id": "q088",
+      "type": "location",
+      "category": "Wereldsteden",
+      "prompt": "In welke stad staat de Brandenburger Tor?",
+      "instruction": "Kies de stad die je denkt dat het is",
+      "choices": [
+        {
+          "label": "Berlijn",
+          "latitude": 52.5163,
+          "longitude": 13.3777
+        },
+        {
+          "label": "Wenen",
+          "latitude": 48.2082,
+          "longitude": 16.3738
+        },
+        {
+          "label": "Praag",
+          "latitude": 50.0755,
+          "longitude": 14.4378
+        },
+        {
+          "label": "Brussel",
+          "latitude": 50.8467,
+          "longitude": 4.3525
+        }
+      ],
+      "answer": "Berlijn",
+      "maximum_distance_km": 2000,
+      "time_limit": 45
+    },
+    {
+      "id": "q089",
+      "type": "location",
+      "category": "Wereldsteden",
+      "prompt": "In welke stad staat het Vrijheidsbeeld?",
+      "instruction": "Kies de stad die je denkt dat het is",
+      "choices": [
+        {
+          "label": "New York",
+          "latitude": 40.6892,
+          "longitude": -74.0445
+        },
+        {
+          "label": "Washington D.C.",
+          "latitude": 38.8895,
+          "longitude": -77.0353
+        },
+        {
+          "label": "Toronto",
+          "latitude": 43.6532,
+          "longitude": -79.3832
+        },
+        {
+          "label": "Boston",
+          "latitude": 42.3601,
+          "longitude": -71.0589
+        }
+      ],
+      "answer": "New York",
+      "maximum_distance_km": 1500,
+      "time_limit": 45
+    },
+    {
+      "id": "q090",
+      "type": "location",
+      "category": "Wereldsteden",
+      "prompt": "In welke stad staat de Taj Mahal?",
+      "instruction": "Kies de stad die je denkt dat het is",
+      "choices": [
+        {
+          "label": "Agra",
+          "latitude": 27.1751,
+          "longitude": 78.0421
+        },
+        {
+          "label": "Delhi",
+          "latitude": 28.6139,
+          "longitude": 77.209
+        },
+        {
+          "label": "Jaipur",
+          "latitude": 26.9124,
+          "longitude": 75.7873
+        },
+        {
+          "label": "Mumbai",
+          "latitude": 19.076,
+          "longitude": 72.8777
+        }
+      ],
+      "answer": "Agra",
+      "maximum_distance_km": 1500,
+      "time_limit": 45
+    },
+    {
+      "id": "q091",
+      "type": "location",
+      "category": "Wereldsteden",
+      "prompt": "In welke stad staat het Opera House met de witte zeilen?",
+      "instruction": "Kies de stad die je denkt dat het is",
+      "choices": [
+        {
+          "label": "Sydney",
+          "latitude": -33.8568,
+          "longitude": 151.2153
+        },
+        {
+          "label": "Melbourne",
+          "latitude": -37.8136,
+          "longitude": 144.9631
+        },
+        {
+          "label": "Auckland",
+          "latitude": -36.8509,
+          "longitude": 174.7645
+        },
+        {
+          "label": "Singapore",
+          "latitude": 1.2903,
+          "longitude": 103.8519
+        }
+      ],
+      "answer": "Sydney",
+      "maximum_distance_km": 3000,
+      "time_limit": 45
+    },
+    {
+      "id": "q092",
+      "type": "location",
+      "category": "Wereldsteden",
+      "prompt": "In welke stad staat het Christusbeeld boven op de berg?",
+      "instruction": "Kies de stad die je denkt dat het is",
+      "choices": [
+        {
+          "label": "Rio de Janeiro",
+          "latitude": -22.9519,
+          "longitude": -43.2105
+        },
+        {
+          "label": "Buenos Aires",
+          "latitude": -34.6037,
+          "longitude": -58.3816
+        },
+        {
+          "label": "Lima",
+          "latitude": -12.0464,
+          "longitude": -77.0428
+        },
+        {
+          "label": "Mexico-Stad",
+          "latitude": 19.4326,
+          "longitude": -99.1332
+        }
+      ],
+      "answer": "Rio de Janeiro",
+      "maximum_distance_km": 5000,
+      "time_limit": 45
     }
   ]
 }

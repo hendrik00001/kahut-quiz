@@ -37,7 +37,7 @@ def validate_bank(quiz: dict) -> None:
         ):
             raise ValueError(f"Vraag {question['id']} heeft geen vraagtekst.")
         try:
-            time_limit = int(question.get("time_limit", 30))
+            time_limit = int(question.get("time_limit", 45))
         except (TypeError, ValueError) as error:
             message = f"Vraag {question['id']} heeft geen geldige timer."
             raise ValueError(message) from error
@@ -51,7 +51,11 @@ def validate_bank(quiz: dict) -> None:
             ):
                 message = f"Vraag {question['id']} heeft ongeldige antwoordkeuzes."
                 raise ValueError(message)
-            if len(choices) != 4 or len(set(choices)) != 4:
+            if (
+                len(choices) != 4
+                or any(not item.strip() for item in choices)
+                or len({item.strip().casefold() for item in choices}) != 4
+            ):
                 message = f"Vraag {question['id']} moet 4 unieke keuzes hebben."
                 raise ValueError(message)
             if question.get("answer") not in choices:
@@ -59,8 +63,64 @@ def validate_bank(quiz: dict) -> None:
                     f"Het antwoord van vraag {question['id']} staat niet bij de keuzes."
                 )
                 raise ValueError(message)
+        elif question.get("type") == "location":
+            choices = question.get("choices", [])
+            if not isinstance(choices, list) or len(choices) != 4:
+                raise ValueError(
+                    f"Vraag {question['id']} moet 4 plaatskeuzes bevatten."
+                )
+            labels = []
+            for choice in choices:
+                if not isinstance(choice, dict):
+                    raise ValueError(
+                        f"Vraag {question['id']} bevat een ongeldige plaatskeuze."
+                    )
+                label = choice.get("label")
+                if not isinstance(label, str) or not label.strip():
+                    raise ValueError(
+                        f"Vraag {question['id']} bevat een plaats zonder naam."
+                    )
+                labels.append(label)
+                for coordinate in ("latitude", "longitude"):
+                    value = choice.get(coordinate)
+                    if (
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(value)
+                    ):
+                        raise ValueError(
+                            f"Vraag {question['id']} heeft ongeldige coördinaten."
+                        )
+                if not -90 <= choice["latitude"] <= 90:
+                    raise ValueError(
+                        f"Vraag {question['id']} heeft een breedtegraad buiten bereik."
+                    )
+                if not -180 <= choice["longitude"] <= 180:
+                    raise ValueError(
+                        f"Vraag {question['id']} heeft een lengtegraad buiten bereik."
+                    )
+            if (
+                len({label.strip().casefold() for label in labels}) != 4
+                or question.get("answer") not in labels
+            ):
+                raise ValueError(
+                    f"Vraag {question['id']} moet vier unieke plaatsen en "
+                    "een juist antwoord hebben."
+                )
+            maximum_distance = question.get("maximum_distance_km", 2000)
+            if (
+                isinstance(maximum_distance, bool)
+                or not isinstance(maximum_distance, (int, float))
+                or not math.isfinite(maximum_distance)
+                or maximum_distance <= 0
+            ):
+                raise ValueError(
+                    f"Vraag {question['id']} heeft een ongeldige afstandsschaal."
+                )
         elif question.get("type") == "estimate":
-            if not isinstance(question.get("answer"), (int, float)):
+            if isinstance(question.get("answer"), bool) or not isinstance(
+                question.get("answer"), (int, float)
+            ):
                 message = f"Vraag {question['id']} heeft een numeriek antwoord nodig."
                 raise ValueError(message)
             if not math.isfinite(float(question["answer"])):
@@ -70,13 +130,28 @@ def validate_bank(quiz: dict) -> None:
             except (TypeError, ValueError) as error:
                 message = f"Vraag {question['id']} heeft een ongeldige tolerantie."
                 raise ValueError(message) from error
-            if not math.isfinite(tolerance) or tolerance <= 0:
+            if (
+                isinstance(question.get("tolerance"), bool)
+                or not math.isfinite(tolerance)
+                or tolerance <= 0
+            ):
                 message = (
                     f"Vraag {question['id']} heeft een tolerantie groter dan nul nodig."
                 )
                 raise ValueError(message)
         else:
             raise ValueError(f"Onbekend vraagtype bij vraag {question['id']}.")
+        deezer_query = question.get("deezer_query")
+        if deezer_query is not None and (
+            not isinstance(deezer_query, str) or not deezer_query.strip()
+        ):
+            raise ValueError(
+                f"Vraag {question['id']} heeft een ongeldige Deezer-zoekopdracht."
+            )
+        for field in ("deezer_title", "deezer_artist"):
+            if question.get(field) is not None and not isinstance(question[field], str):
+                message = f"Vraag {question['id']} heeft ongeldige {field}-tekst."
+                raise ValueError(message)
         for field, folder in (
             ("image", "images"), ("video", "videos"), ("audio", "audio")
         ):
@@ -130,7 +205,47 @@ def select_game(quiz: dict, count: int = QUESTIONS_PER_GAME) -> dict:
             available = list(bank)
         used = set()
 
-    selected = random.sample(available, count)
+    selected = []
+
+    def add_one(candidates: list[dict]) -> None:
+        if candidates and len(selected) < count:
+            remaining = [item for item in candidates if item not in selected]
+            if remaining:
+                selected.append(random.choice(remaining))
+
+    # Keep every game varied and make the requested special rounds appear every time.
+    add_one([question for question in available if question["type"] == "location"])
+    add_one([question for question in available if question["type"] == "estimate"])
+    add_one([question for question in available if question.get("deezer_query")])
+    add_one([question for question in available if question.get("image")])
+
+    categories = list(dict.fromkeys(
+        question.get("category", "Overig") for question in available
+    ))
+    random.shuffle(categories)
+    for category in categories:
+        if len(selected) >= count:
+            break
+        if not any(item.get("category", "Overig") == category for item in selected):
+            add_one([
+                question for question in available
+                if question.get("category", "Overig") == category
+            ])
+
+    # Keep limited special rounds spread across games instead of allowing random
+    # fill to consume every music or location question in one game.
+    reserved_types = {
+        "location": any(item["type"] == "location" for item in selected),
+    }
+    has_music = any(item.get("deezer_query") for item in selected)
+    remaining = [
+        question for question in available
+        if question not in selected
+        and not (reserved_types["location"] and question["type"] == "location")
+        and not (has_music and question.get("deezer_query"))
+    ]
+    selected.extend(random.sample(remaining, count - len(selected)))
+    random.shuffle(selected)
     selected_ids = {question["id"] for question in selected}
     used.update(selected_ids)
     if used >= all_ids:

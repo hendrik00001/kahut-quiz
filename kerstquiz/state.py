@@ -46,7 +46,7 @@ class QuizState:
         if self.question_opened_at is None or self.question_revealed:
             return 0
         question = self.quiz["questions"][self.question_index]
-        duration = max(1, int(question.get("time_limit", 30)))
+        duration = max(1, int(question.get("time_limit", 45)))
         now = (
             self.paused_at
             if self.paused and self.paused_at is not None
@@ -64,7 +64,7 @@ class QuizState:
         if self.question_opened_at is None:
             return 0.5
         question = self.quiz["questions"][self.question_index]
-        duration = max(1, int(question.get("time_limit", 30)))
+        duration = max(1, int(question.get("time_limit", 45)))
         now = (
             self.paused_at
             if self.paused and self.paused_at is not None
@@ -94,9 +94,13 @@ class QuizState:
         if not 0 <= self.question_index < len(self.quiz["questions"]):
             return {}
         question = self.quiz["questions"][self.question_index]
-        if question["type"] != "multiple_choice":
+        if question["type"] not in {"multiple_choice", "location"}:
             return {}
-        counts = {choice: 0 for choice in question["choices"]}
+        labels = [
+            choice["label"] if isinstance(choice, dict) else choice
+            for choice in question["choices"]
+        ]
+        counts = {choice: 0 for choice in labels}
         for player in self.players.values():
             response = player["answers"].get(question["id"])
             if response and response["value"] in counts:
@@ -152,7 +156,9 @@ class QuizState:
         for player in self.players.values():
             response = player["answers"].get(question_id)
             difference = None
-            if is_estimate and response is not None:
+            if response is not None and question["type"] == "location":
+                difference = response.get("difference")
+            elif is_estimate and response is not None:
                 difference = abs(float(response["value"]) - correct_answer)
             results.append(
                 {
@@ -177,6 +183,17 @@ class QuizState:
                     item["name"].casefold(),
                 ),
             )
+        if question["type"] == "location":
+            return sorted(
+                results,
+                key=lambda item: (
+                    item["difference"] is None,
+                    item["difference"]
+                    if item["difference"] is not None
+                    else float("inf"),
+                    item["name"].casefold(),
+                ),
+            )
         return sorted(
             results,
             key=lambda item: (-item["points"], item["name"].casefold()),
@@ -191,6 +208,15 @@ class QuizState:
         question.pop("answer", None)
         question.pop("tolerance", None)
         question.pop("points", None)
+        if question.get("type") == "location":
+            question["choices"] = [choice["label"] for choice in question["choices"]]
+        if question.get("deezer_query"):
+            question["music_preview_pending"] = not bool(question.get("music_url"))
+        for field in (
+            "deezer_query", "deezer_title", "deezer_artist",
+            "music_credit", "deezer_link",
+        ):
+            question.pop(field, None)
         return question
 
     def participant_question(self) -> dict | None:
@@ -201,6 +227,7 @@ class QuizState:
         for field in (
             "prompt", "instruction", "image", "video", "audio", "music_url",
             "time_limit", "points",
+            "music_preview_pending",
         ):
             question.pop(field, None)
         return question

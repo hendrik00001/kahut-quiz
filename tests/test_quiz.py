@@ -1,14 +1,19 @@
 """Losse, lokale tests voor aanmelden en het quizverloop."""
 
+import json
+import logging
 import tempfile
 import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import kerstquiz.config as app_config
 import kerstquiz.question_bank as question_bank
 from kerstquiz.app import create_app
 from kerstquiz.config import load_quiz
+from kerstquiz.deezer import refresh_previews
+from kerstquiz.logging_setup import configure_logging
 from kerstquiz.question_bank import select_game, validate_bank
 
 
@@ -22,6 +27,23 @@ class QuizApplicationTests(unittest.TestCase):
         )
         self.history_patch.start()
         self.addCleanup(self.history_patch.stop)
+        self.settings_path = Path(self.temp_dir.name) / "settings.json"
+        self.secrets_path = Path(self.temp_dir.name) / "secrets.json"
+        self.settings_path.write_text(
+            json.dumps({"host": "127.0.0.1", "port": 8000, "advertise_host": ""}),
+            encoding="utf-8",
+        )
+        self.secrets_path.write_text(
+            json.dumps({"admin_pin": "test-pin"}), encoding="utf-8"
+        )
+        self.settings_patch = patch.object(
+            app_config, "SETTINGS_PATH", self.settings_path
+        )
+        self.secrets_patch = patch.object(app_config, "SECRETS_PATH", self.secrets_path)
+        self.settings_patch.start()
+        self.secrets_patch.start()
+        self.addCleanup(self.settings_patch.stop)
+        self.addCleanup(self.secrets_patch.stop)
 
         self.app = create_app()
         self.app.config.update(TESTING=True)
@@ -44,13 +66,16 @@ class QuizApplicationTests(unittest.TestCase):
     def test_bank_has_valid_questions_and_rotates(self) -> None:
         quiz = load_quiz()
         validate_bank(quiz)
-        self.assertEqual(len(quiz["questions"]), 80)
+        self.assertEqual(len(quiz["questions"]), 92)
 
         previous_games = []
         for _ in range(4):
             selected = select_game(quiz)
             question_ids = {question["id"] for question in selected["questions"]}
             self.assertEqual(len(question_ids), 20)
+            self.assertTrue(any(q["type"] == "estimate" for q in selected["questions"]))
+            self.assertTrue(any(q["type"] == "location" for q in selected["questions"]))
+            self.assertTrue(any(q.get("deezer_query") for q in selected["questions"]))
             self.assertTrue(all(question_ids.isdisjoint(old) for old in previous_games))
             previous_games.append(question_ids)
 
@@ -135,6 +160,115 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertEqual(status.status_code, 200)
         self.assertEqual(status.json["phase"], "reveal")
         self.assertEqual(status.json["answers_received"], 1)
+
+    def test_location_scores_by_distance_and_hides_phone_coordinates(self) -> None:
+        questions = [
+            question for question in load_quiz()["questions"]
+            if question["type"] == "location"
+        ]
+        self.state.question_bank = {"title": "Test", "questions": questions[:1]}
+        self.state.game_prepared = False
+        london_player, _ = self.add_player("Henk", "leo")
+        rome_player, _ = self.add_player("Oma", "opa")
+        self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
+        question = self.state.quiz["questions"][0]
+        self.assertEqual(question["type"], "location")
+
+        phone_question = london_player.get("/api/state").json["question"]
+        self.assertTrue(
+            all(isinstance(place, str) for place in phone_question["choices"])
+        )
+        self.assertNotIn("prompt", phone_question)
+
+        self.assertEqual(
+            london_player.post("/api/answer", json={"answer": "Londen"}).status_code,
+            200,
+        )
+        self.assertEqual(
+            rome_player.post("/api/answer", json={"answer": "Rome"}).status_code,
+            200,
+        )
+        results = self.admin.get("/api/screen-state").json["results"]
+        self.assertEqual(results[0]["name"], "Henk")
+        self.assertLess(results[0]["difference"], results[1]["difference"])
+        self.assertGreater(results[0]["points"], results[1]["points"])
+
+    def test_deezer_refresh_updates_only_a_matching_preview(self) -> None:
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self):
+                return json.dumps({"data": [{
+                    "title": "Last Christmas",
+                    "preview": "https://cdnt-preview.dzcdn.net/sample.mp3?sig=123",
+                    "link": "https://www.deezer.com/track/1",
+                    "artist": {"name": "Wham!"},
+                }]}).encode()
+
+        def fake_open(_request, timeout):
+            self.assertGreater(timeout, 0)
+            return FakeResponse()
+
+        question = {
+            "deezer_query": 'track:"Last Christmas" artist:"Wham!"',
+            "deezer_title": "Last Christmas",
+            "deezer_artist": "Wham!",
+        }
+        self.assertEqual(refresh_previews([question], opener=fake_open), (1, 0))
+        self.assertIn("music_url", question)
+        self.assertEqual(question["music_credit"], "Last Christmas — Wham!")
+        self.assertEqual(question["deezer_link"], "https://www.deezer.com/track/1")
+
+    def test_public_views_do_not_leak_answers_or_deezer_search_terms(self) -> None:
+        music_question = next(
+            question for question in load_quiz()["questions"]
+            if question.get("deezer_query")
+        )
+        self.state.question_bank = {"title": "Test", "questions": [music_question]}
+        self.state.game_prepared = False
+        player, _player_id = self.add_player("Henk", "leo")
+        self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
+
+        screen_question = self.admin.get("/api/screen-state").json["question"]
+        phone_question = player.get("/api/state").json["question"]
+        for public_question in (screen_question, phone_question):
+            self.assertNotIn("answer", public_question)
+            self.assertNotIn("deezer_query", public_question)
+            self.assertNotIn(music_question["deezer_title"], str(public_question))
+        self.assertNotIn("prompt", phone_question)
+
+    def test_tv_lobby_includes_players_and_pages_have_logical_controls(self) -> None:
+        self.add_player("Henk", "leo")
+        screen_state = self.admin.get("/api/screen-state").json
+        self.assertEqual(screen_state["lobby_players"][0]["name"], "Henk")
+
+        client = self.app.test_client()
+        admin_page = client.get("/quizmaster").get_data(as_text=True)
+        phone_page = client.get("/join").get_data(as_text=True)
+        tv_page = client.get("/screen").get_data(as_text=True)
+        self.assertIn('id="next-button"', admin_page)
+        self.assertNotIn("start-sound", phone_page)
+        self.assertNotIn("← Startscherm", phone_page)
+        self.assertIn('id="lobby-roster"', tv_page)
+
+    def test_info_and_error_logs_are_separate(self) -> None:
+        log_dir = Path(self.temp_dir.name) / "logs"
+        configure_logging(log_dir)
+        logger = logging.getLogger("quiz-test")
+        logger.info("test-info-entry")
+        logger.error("test-error-entry")
+        for handler in logging.getLogger().handlers:
+            handler.flush()
+
+        info_log = (log_dir / "info.log").read_text(encoding="utf-8")
+        error_log = (log_dir / "error.log").read_text(encoding="utf-8")
+        self.assertIn("test-info-entry", info_log)
+        self.assertNotIn("test-error-entry", info_log)
+        self.assertIn("test-error-entry", error_log)
 
     def test_pause_freezes_timer_and_rejects_answer(self) -> None:
         player, _player_id = self.add_player("Henk", "leo")

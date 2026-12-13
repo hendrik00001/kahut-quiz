@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="title desc">
+  <title id="title">De Eiffeltoren bij winteravond</title>
+  <desc id="desc">Illustratie van een metalen toren met Parijs op de achtergrond.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#263d65"/><stop offset="1" stop-color="#e49380"/></linearGradient>
+    <linearGradient id="tower" x2="1"><stop stop-color="#8d5940"/><stop offset=".5" stop-color="#f3c178"/><stop offset="1" stop-color="#80503d"/></linearGradient>
+  </defs>
+  <rect width="1000" height="560" rx="28" fill="url(#sky)"/>
+  <circle cx="810" cy="105" r="47" fill="#fff1c1" opacity=".9"/>
+  <path d="M0 400Q210 365 390 410T760 395T1000 402V560H0Z" fill="#334963"/>
+  <g fill="#f2bd84" opacity=".8"><rect x="70" y="354" width="48" height="100"/><rect x="135" y="322" width="70" height="132"/><rect x="231" y="368" width="62" height="86"/><rect x="743" y="344" width="70" height="110"/><rect x="834" y="321" width="48" height="133"/><rect x="895" y="365" width="66" height="89"/></g>
+  <g fill="#ffe8a5"><path d="M153 348h8v13h-8zm21 0h8v13h-8zm-21 25h8v13h-8zm21 0h8v13h-8zm592-4h8v13h-8zm24 0h8v13h-8zm-24 25h8v13h-8zm24 0h8v13h-8z"/></g>
+  <g stroke="url(#tower)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path stroke-width="18" d="M500 94L371 438M500 94l129 344M423 300h154M394 365h212M456 208h88M478 151h44M372 438h256"/>
+    <path stroke-width="8" d="M424 300l152 65M576 300l-152 65M394 365l212 73M606 365l-212 73M453 208h94M433 274h134M413 330h174M387 392h226M500 94v344M469 178h62M443 240h114"/>
+    <path stroke-width="10" d="M500 94V59m-14 0h28m-21-19h14"/>
+  </g>
+  <g fill="#fff4de"><circle cx="270" cy="100" r="4"/><circle cx="655" cy="140" r="3"/><circle cx="344" cy="180" r="3"/><circle cx="710" cy="245" r="4"/></g>
+</svg>
