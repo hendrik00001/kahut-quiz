@@ -1,14 +1,135 @@
 <!doctype html>
-<html lang="nl"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
-<title>Deelnemers – Familie Kerstquiz</title><link rel="stylesheet" href="/static/style.css">
-<main class="participant"><h1>🎄 Familie Kerstquiz</h1><section id="signup"><label for="name">Jouw naam</label><input id="name" maxlength="24" placeholder="Bijvoorbeeld Oma"><label for="avatar">Kies jouw icoon</label><select id="avatar">{% for avatar in avatars %}<option value="{{ avatar }}">{{ avatar }}</option>{% endfor %}</select><p id="join-error" class="feedback error" role="alert"></p><button onclick="join()">Aanmelden</button></section>
-<section id="game" hidden><p id="player-badge" class="player-badge"></p><div id="answers"></div><p id="status" class="feedback" role="status" aria-live="polite"></p></section></main>
+<html lang="nl">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <title>{{ title }} – deelnemers</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="participant">
+    <h1>🎄 {{ title }}</h1>
+    <section id="signup">
+      <label for="name">Kies jouw naam</label>
+      <input id="name" maxlength="24" autocomplete="name">
+      <h2>Kies jouw portret</h2>
+      <div id="avatar-list" class="avatar-list" aria-label="Beschikbare portretten">
+        {% for avatar in avatars %}
+        <button class="avatar-choice" type="button" data-avatar="{{ avatar.id }}" aria-pressed="false">
+          <img src="/static/avatars/{{ avatar.id }}.svg" alt="">
+          <span>{{ avatar.name }}</span>
+          <small class="taken-label" hidden>Bezet</small>
+        </button>
+        {% endfor %}
+      </div>
+      <p id="join-error" class="feedback error" role="alert"></p>
+      <button id="login-button" type="button" onclick="join()">Login</button>
+    </section>
+    <section id="game" hidden>
+      <p id="player-badge" class="player-badge"></p>
+      <div id="answers"></div>
+      <p id="status" class="feedback" role="status" aria-live="polite"></p>
+    </section>
+  </main>
 <script>
+let selectedAvatar=null;
 let soundContext=null,lastBeepSecond=null,timerQuestionId='';
-function enableSound(){const Context=window.AudioContext||window.webkitAudioContext;if(Context){soundContext=new Context();soundContext.resume()}}
-function beep(){if(!soundContext)return;const oscillator=soundContext.createOscillator();const gain=soundContext.createGain();oscillator.frequency.value=880;gain.gain.value=.12;oscillator.connect(gain);gain.connect(soundContext.destination);oscillator.start();oscillator.stop(soundContext.currentTime+.12)}
-async function join(){enableSound();const error=document.querySelector('#join-error');error.textContent='';const r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.querySelector('#name').value,avatar:document.querySelector('#avatar').value})});const d=await r.json();if(!r.ok){error.textContent=d.error;return}document.querySelector('#signup').hidden=true;document.querySelector('#game').hidden=false;refresh()}
-async function send(answer, button){const status=document.querySelector('#status');button.disabled=true;status.className='feedback';status.textContent='Antwoord versturen…';try{const r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer})});const d=await r.json();if(!r.ok){status.className='feedback error';status.textContent=`⚠️ ${d.error||'Antwoord niet verstuurd.'}`;button.disabled=false;return}status.className='feedback success';status.textContent='✅ Antwoord verstuurd. Wacht op de uitslag op het tv-scherm.';refresh()}catch(error){status.className='feedback error';status.textContent='⚠️ Geen verbinding. Probeer opnieuw.';button.disabled=false}}
-async function refresh(){const d=await (await fetch('/api/state')).json();const area=document.querySelector('#answers');if(d.player)document.querySelector('#player-badge').textContent=`${d.player.avatar} ${d.player.name}`;const questionId=d.question?.id||'';if(questionId!==timerQuestionId){timerQuestionId=questionId;lastBeepSecond=null}if(d.phase==='answering'&&d.seconds_remaining>0&&d.seconds_remaining<=10&&d.seconds_remaining!==lastBeepSecond){beep();lastBeepSecond=d.seconds_remaining}if(d.phase==='reveal'){area.replaceChildren();area.dataset.questionId='';document.querySelector('#status').textContent='De uitslag verschijnt op het tv-scherm.';document.querySelector('#status').className='feedback';return}if(area.dataset.questionId!==questionId){area.replaceChildren();area.dataset.questionId=questionId;const status=document.querySelector('#status');status.textContent='';status.className='feedback';if(d.question&&d.answered){status.textContent='✅ Antwoord verstuurd. Wacht op de uitslag op het tv-scherm.';status.className='feedback success'}else if(d.question){if(d.question.type==='multiple_choice'){d.question.choices.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>send(c,b);area.append(b)})}else{const input=document.createElement('input');input.id='guess';input.type='number';input.placeholder='Jouw antwoord';const button=document.createElement('button');button.textContent='Verstuur';button.onclick=()=>send(input.value,button);area.append(input,button)}}else if(d.finished){area.textContent='Quiz afgelopen. Kijk naar het tv-scherm voor de eindstand.'}}}
-setInterval(()=>{if(!document.querySelector('#game').hidden)refresh()},1000);
-</script></html>
+
+document.querySelectorAll('.avatar-choice').forEach(button=>{
+  button.addEventListener('click',()=>{
+    if(button.disabled)return;
+    selectedAvatar=button.dataset.avatar;
+    document.querySelectorAll('.avatar-choice').forEach(choice=>{
+      choice.classList.toggle('selected',choice===button);
+      choice.setAttribute('aria-pressed',String(choice===button));
+    });
+    document.querySelector('#join-error').textContent='';
+  });
+});
+
+async function loadAvatars(){
+  const response=await fetch('/api/avatars');
+  const data=await response.json();
+  data.avatars.forEach(avatar=>{
+    const button=document.querySelector(`[data-avatar="${avatar.id}"]`);
+    if(!button)return;
+    button.disabled=!avatar.available;
+    button.querySelector('.taken-label').hidden=avatar.available;
+    if(!avatar.available&&selectedAvatar===avatar.id){
+      selectedAvatar=null;button.classList.remove('selected');button.setAttribute('aria-pressed','false');
+      document.querySelector('#join-error').textContent='Dit portret is net gekozen. Kies een ander portret.';
+    }
+  });
+}
+
+function enableSound(){
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(Context){soundContext=soundContext||new Context();soundContext.resume()}
+}
+function beep(){
+  if(!soundContext)return;
+  const oscillator=soundContext.createOscillator(),gain=soundContext.createGain();
+  oscillator.frequency.value=880;gain.gain.value=.12;
+  oscillator.connect(gain);gain.connect(soundContext.destination);
+  oscillator.start();oscillator.stop(soundContext.currentTime+.12);
+}
+
+async function join(){
+  enableSound();
+  const error=document.querySelector('#join-error');error.textContent='';
+  if(!selectedAvatar){error.textContent='Kies eerst een vrij portret.';return}
+  const response=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.querySelector('#name').value,avatar:selectedAvatar})});
+  const data=await response.json();
+  if(!response.ok){error.textContent=data.error;loadAvatars();return}
+  document.querySelector('#signup').hidden=true;document.querySelector('#game').hidden=false;
+  refresh();
+}
+
+async function send(answer,button){
+  const status=document.querySelector('#status');button.disabled=true;
+  status.className='feedback';status.textContent='Antwoord versturen…';
+  try{
+    const response=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer})});
+    const data=await response.json();
+    if(!response.ok){status.className='feedback error';status.textContent=`⚠️ ${data.error||'Antwoord niet verstuurd.'}`;button.disabled=false;return}
+    status.className='feedback success';status.textContent='✅ Antwoord verstuurd. Wacht op de uitslag op het tv-scherm.';
+    refresh();
+  }catch(error){status.className='feedback error';status.textContent='⚠️ Geen verbinding. Probeer opnieuw.';button.disabled=false}
+}
+
+function showPlayer(player){
+  const badge=document.querySelector('#player-badge');badge.replaceChildren();
+  const image=document.createElement('img');image.src=`/static/avatars/${player.avatar}.svg`;image.alt='';
+  const name=document.createElement('strong');name.textContent=player.name;badge.append(image,name);
+}
+
+async function refresh(){
+  const response=await fetch('/api/state'),data=await response.json(),area=document.querySelector('#answers');
+  if(data.player)showPlayer(data.player);
+  const questionId=data.question?.id||'';
+  if(questionId!==timerQuestionId){timerQuestionId=questionId;lastBeepSecond=null}
+  if(data.phase==='answering'&&data.seconds_remaining>0&&data.seconds_remaining<=10&&data.seconds_remaining!==lastBeepSecond){beep();lastBeepSecond=data.seconds_remaining}
+  if(data.phase==='reveal'){
+    area.replaceChildren();area.dataset.questionId='';
+    document.querySelector('#status').textContent='De uitslag verschijnt op het tv-scherm.';
+    document.querySelector('#status').className='feedback';return;
+  }
+  if(area.dataset.questionId===questionId)return;
+  area.replaceChildren();area.dataset.questionId=questionId;
+  const status=document.querySelector('#status');status.textContent='';status.className='feedback';
+  if(data.question&&data.answered){status.textContent='✅ Antwoord verstuurd. Wacht op de uitslag op het tv-scherm.';status.className='feedback success'}
+  else if(data.question&&data.question.type==='multiple_choice'){
+    data.question.choices.forEach(choice=>{
+      const button=document.createElement('button');button.textContent=choice;button.onclick=()=>send(choice,button);area.append(button);
+    });
+  }else if(data.question){
+    const input=document.createElement('input');input.id='guess';input.type='number';input.placeholder='Jouw antwoord';
+    const button=document.createElement('button');button.textContent='Verstuur';button.onclick=()=>send(input.value,button);area.append(input,button);
+  }else if(data.finished){area.textContent='Quiz afgelopen. Kijk naar het tv-scherm voor de eindstand.'}
+}
+
+loadAvatars();
+setInterval(()=>{if(document.querySelector('#signup').hidden)refresh();else loadAvatars()},1000);
+</script>
+</body>
+</html>

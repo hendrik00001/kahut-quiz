@@ -8,7 +8,8 @@ KERSTQUIZ GEBRUIKEN EN TESTEN
 3. Open op de quizmaster-laptop http://<ip-van-de-laptop>:8000/quizmaster.
 4. Log in met de pincode uit config/settings.json. Toon de QR-code voor deelnemers.
 5. Deelnemers moeten hetzelfde wifi-netwerk gebruiken. Ze kiezen een unieke naam en
-   een icoon. Het icoon verschijnt in de tussenstand.
+   een vrij comic-portret; zowel namen als portretten kunnen maar één keer worden
+   gebruikt. Het gekozen portret blijft tijdens het spelen zichtbaar.
 6. Klik in het quizmaster-dashboard op "Quiz starten" en daarna op "Volgende vraag".
    De volledige vraag komt op de tv; de telefoon toont alleen de antwoordmogelijkheid.
    De tv telt per vraag af. De telefoons geven een piepje in de laatste 10 seconden.
@@ -16,7 +17,8 @@ KERSTQUIZ GEBRUIKEN EN TESTEN
 7. De eindstand op de tv toont de nummers 1, 2 en 3.
 
 VRAGEN AANPASSEN
-Pas data/quiz.json aan. Elke vraag heeft een unieke id en type. Gebruik
+Pas data/quiz.json aan. De titel van de quiz staat bovenaan in `title`. Elke vraag heeft
+een unieke id en type. Gebruik
 multiple_choice met choices/answer of estimate met een numeriek answer/tolerance.
 De prompt wordt op het tv-scherm getoond; telefoons tonen alleen de antwoordknoppen.
 Gebruik optionele velden `instruction` en `time_limit` (seconden, standaard 30).

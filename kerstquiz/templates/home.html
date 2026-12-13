@@ -1,5 +1,53 @@
 <!doctype html>
-<html lang="nl"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
-<title>{{ title }}</title><link rel="stylesheet" href="/static/style.css">
-<main class="hero"><h1>🎄 {{ title }} 🎄</h1><p>Een gezellige quiz voor de hele familie</p>
-<a class="button" href="/join">Deelnemers</a><a href="/quizmaster">Quizmaster</a><a href="/screen">Tv-scherm</a></main></html>
+<html lang="nl">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="home-body">
+  <div class="snowfield" aria-hidden="true">
+    <span>❄</span><span>✦</span><span>❄</span><span>✧</span><span>❄</span>
+    <span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span>
+  </div>
+  <main class="hero home-hero">
+    <p class="home-lights" aria-hidden="true">✨ 🔴 🟡 🟢 ✨</p>
+    <h1>🎄 {{ title }} 🎄</h1>
+    <p>Een vrolijke kerstquiz voor iedereen</p>
+    <button id="music-toggle" type="button" onclick="toggleJingle()">▶ Speel kerstdeuntje</button>
+    <nav class="home-links" aria-label="Quizpagina's">
+      <a class="button" href="/join">Deelnemers</a>
+      <a href="/quizmaster">Quizmaster</a>
+      <a href="/screen">Tv-scherm</a>
+    </nav>
+  </main>
+<script>
+let audioContext=null,jingleTimer=null;
+function playJingle(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  audioContext=audioContext||new AudioContextClass();
+  audioContext.resume();
+  const notes=[659.25,783.99,987.77,783.99,880,1046.5,987.77,783.99,659.25];
+  const start=audioContext.currentTime+.04;
+  notes.forEach((frequency,index)=>{
+    const oscillator=audioContext.createOscillator();
+    const gain=audioContext.createGain();
+    const noteStart=start+index*.19;
+    oscillator.type='sine';oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(.0001,noteStart);
+    gain.gain.exponentialRampToValueAtTime(.11,noteStart+.025);
+    gain.gain.exponentialRampToValueAtTime(.0001,noteStart+.17);
+    oscillator.connect(gain);gain.connect(audioContext.destination);
+    oscillator.start(noteStart);oscillator.stop(noteStart+.18);
+  });
+}
+function toggleJingle(){
+  const button=document.querySelector('#music-toggle');
+  if(jingleTimer){clearInterval(jingleTimer);jingleTimer=null;button.textContent='▶ Speel kerstdeuntje';return}
+  playJingle();jingleTimer=setInterval(playJingle,2400);button.textContent='⏸ Stop kerstdeuntje';
+}
+</script>
+</body>
+</html>

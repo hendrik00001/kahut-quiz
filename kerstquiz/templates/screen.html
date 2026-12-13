@@ -8,7 +8,7 @@
 </head>
 <body class="tv-body">
   <main class="tv" id="tv">
-    <p class="tv-kicker">🎄 Familiequiz 🎄</p>
+    <p class="tv-kicker">🎄 Gezellig samen quizzen 🎄</p>
     <h1 id="title">{{ title }}</h1>
     <p id="round" class="tv-round"></p>
     <p id="instruction" class="tv-instruction"></p>
@@ -69,15 +69,17 @@ function render(state){
     instruction.textContent='';countdown.textContent='';
     podium.hidden=false;
     state.leaderboard.slice(0,3).forEach((player,index)=>{
-      const item=document.createElement('li');
-      item.textContent=`${['🥇','🥈','🥉'][index]} ${player.avatar} ${player.name} — ${player.score} punten`;
+      const item=document.createElement('li'),image=document.createElement('img'),label=document.createElement('span');
+      image.className='avatar-mini';image.src=`/static/avatars/${player.avatar}.svg`;image.alt='';
+      label.textContent=`${['🥇','🥈','🥉'][index]} ${player.name} — ${player.score} punten`;
+      item.append(image,label);
       podium.append(item);
     });
     return;
   }
   podium.hidden=true;
   if(!q){
-    if(newStage){round.textContent='Maak je klaar…';prompt.textContent='Welkom bij de Familie Kerstquiz!';instruction.textContent='';countdown.textContent='';results.hidden=true;correctAnswer.hidden=true}
+    if(newStage){round.textContent='Maak je klaar…';prompt.textContent='Welkom!';instruction.textContent='';countdown.textContent='';results.hidden=true;correctAnswer.hidden=true}
     return;
   }
   if(newStage){
@@ -103,9 +105,10 @@ function render(state){
     correctAnswer.textContent=`Het goede antwoord: ${state.correct_answer}`;
     results.hidden=false;
     state.results.forEach(result=>{
-      const item=document.createElement('li');
+      const item=document.createElement('li'),image=document.createElement('img'),label=document.createElement('span');
       const outcome=!result.answered?'⏱️ Geen antwoord':result.correct?`✅ Goed! +${result.points} punten`:'❌ Fout';
-      item.textContent=`${result.avatar} ${result.name} — ${outcome}`;
+      image.className='avatar-mini';image.src=`/static/avatars/${result.avatar}.svg`;image.alt='';
+      label.textContent=`${result.name} — ${outcome}`;item.append(image,label);
       results.append(item);
     });
   }

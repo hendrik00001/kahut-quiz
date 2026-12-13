@@ -14,7 +14,17 @@ from kerstquiz.config import load_quiz, load_settings
 from kerstquiz.state import QuizState
 
 LOGGER = logging.getLogger(__name__)
-PLAYER_AVATARS = ("🎄", "⭐", "🦌", "🎅", "🎁", "❄️", "🐧", "🧦", "🍪", "🔔")
+PLAYER_AVATARS = (
+    {"id": "leo", "name": "Leo"},
+    {"id": "noor", "name": "Noor"},
+    {"id": "oma", "name": "Oma"},
+    {"id": "opa", "name": "Opa"},
+    {"id": "pippa", "name": "Pippa"},
+    {"id": "sam", "name": "Sam"},
+    {"id": "tess", "name": "Tess"},
+    {"id": "yuki", "name": "Yuki"},
+)
+PLAYER_AVATAR_IDS = {avatar["id"] for avatar in PLAYER_AVATARS}
 
 
 def get_local_network_ip(fallback: str) -> str:
@@ -59,7 +69,19 @@ def create_app() -> Flask:
 
     @app.get("/join")
     def join_page():
-        return render_template("join.html", avatars=PLAYER_AVATARS)
+        return render_template(
+            "join.html", avatars=PLAYER_AVATARS, title=state.quiz["title"]
+        )
+
+    @app.get("/api/avatars")
+    def avatar_choices():
+        in_use = {player["avatar"] for player in state.players.values()}
+        return jsonify(
+            avatars=[
+                {**avatar, "available": avatar["id"] not in in_use}
+                for avatar in PLAYER_AVATARS
+            ]
+        )
 
     @app.post("/api/join")
     def join():
@@ -67,8 +89,8 @@ def create_app() -> Flask:
         name = str(payload.get("name", "")).strip()[:24]
         if not name:
             return jsonify(error="Vul je naam in."), 400
-        avatar = payload.get("avatar", "🎄")
-        if avatar not in PLAYER_AVATARS:
+        avatar = payload.get("avatar", "")
+        if avatar not in PLAYER_AVATAR_IDS:
             return jsonify(error="Kies een geldig icoon."), 400
         player_id = secrets.token_urlsafe(16)
         with state.lock:
@@ -77,8 +99,14 @@ def create_app() -> Flask:
                 for player in state.players.values()
             ):
                 return jsonify(error="Deze naam is al in gebruik. Kies een andere naam."), 409
-            state.players[player_id] = {"name": name, "score": 0, "answers": {}}
-            state.players[player_id]["avatar"] = avatar
+            if any(player["avatar"] == avatar for player in state.players.values()):
+                return jsonify(error="Dit portret is al gekozen. Kies een ander portret."), 409
+            state.players[player_id] = {
+                "name": name,
+                "avatar": avatar,
+                "score": 0,
+                "answers": {},
+            }
         session["player_id"] = player_id
         LOGGER.info("Deelnemer aangemeld: %s", name)
         return jsonify(ok=True)
