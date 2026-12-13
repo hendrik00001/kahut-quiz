@@ -1,9 +1,11 @@
 """Flask-routes voor deelnemers en quizbeheer."""
 
 import base64
+import ipaddress
 import io
 import logging
 import secrets
+import socket
 
 import qrcode
 from flask import Flask, jsonify, render_template, request, session
@@ -13,6 +15,23 @@ from kerstquiz.state import QuizState
 
 LOGGER = logging.getLogger(__name__)
 PLAYER_AVATARS = ("🎄", "⭐", "🦌", "🎅", "🎁", "❄️", "🐧", "🧦", "🍪", "🔔")
+
+
+def get_local_network_ip(fallback: str) -> str:
+    """Find the Mac's LAN address without sending data to the internet."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("8.8.8.8", 80))
+            return probe.getsockname()[0]
+    except OSError:
+        return fallback
+
+
+def make_qr_data(url: str) -> str:
+    image = qrcode.make(url)
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
 def create_app() -> Flask:
@@ -67,6 +86,21 @@ def create_app() -> Flask:
     @app.get("/screen")
     def tv_screen():
         return render_template("screen.html", title=state.quiz["title"])
+
+    @app.get("/api/join-qr")
+    def join_qr():
+        request_host = request.host.split(":")[0]
+        if request_host in {"localhost", "127.0.0.1", "0.0.0.0"}:
+            host = settings.get("advertise_host") or get_local_network_ip(request_host)
+        else:
+            host = request_host
+        try:
+            if ipaddress.ip_address(host).is_loopback:
+                return jsonify(error="Open het tv-scherm via het wifi-adres van de Mac."), 503
+        except ValueError:
+            return jsonify(error="Stel advertise_host in met het wifi-adres van de Mac."), 503
+        url = f"http://{host}:{settings['port']}/join"
+        return jsonify(data=f"data:image/png;base64,{make_qr_data(url)}", url=url)
 
     @app.get("/api/screen-state")
     def screen_state():
@@ -153,17 +187,5 @@ def create_app() -> Flask:
             leaderboard=state.leaderboard(),
             finished=state.started and state.question_index >= len(state.quiz["questions"]),
         )
-
-    @app.get("/api/admin/qr")
-    def qr_code():
-        if not require_admin():
-            return jsonify(error="Log eerst in als quizmaster."), 401
-        host = request.host.split(":")[0]
-        url = f"http://{host}:{settings['port']}/join"
-        image = qrcode.make(url)
-        buffer = io.BytesIO()
-        image.save(buffer, format="PNG")
-        encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
-        return jsonify(data=f"data:image/png;base64,{encoded}", url=url)
 
     return app

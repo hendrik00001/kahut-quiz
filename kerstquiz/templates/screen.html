@@ -12,6 +12,11 @@
     <h1 id="title">{{ title }}</h1>
     <p id="round" class="tv-round"></p>
     <h2 id="prompt">Welkom bij de kerstquiz!</h2>
+    <section id="join-panel" class="tv-join">
+      <strong>Scan de QR-code om mee te doen</strong>
+      <img id="join-qr" alt="QR-code om deel te nemen">
+      <span id="join-url"></span>
+    </section>
     <div id="choices" class="tv-choices"></div>
     <img id="image" class="tv-media" alt="Afbeelding bij de vraag" hidden>
     <video id="video" class="tv-media" controls playsinline hidden></video>
@@ -40,6 +45,7 @@ function render(state){
   const choices=document.querySelector('#choices');
   const round=document.querySelector('#round');
   const podium=document.querySelector('#podium');
+  document.querySelector('#join-panel').hidden=Boolean(q||state.finished);
   choices.replaceChildren();podium.replaceChildren();
   document.querySelector('#image').hidden=true;
   document.querySelector('#video').hidden=true;
@@ -71,6 +77,16 @@ async function refresh(){
   try{const response=await fetch('/api/screen-state');render(await response.json())}
   catch(error){document.querySelector('#round').textContent='Verbinding met quizserver verbroken'}
 }
+async function loadJoinQr(){
+  try{
+    const response=await fetch('/api/join-qr');
+    if(!response.ok)throw new Error('Gebruik het wifi-adres van de Mac');
+    const qr=await response.json();
+    document.querySelector('#join-qr').src=qr.data;
+    document.querySelector('#join-url').textContent=qr.url;
+  }catch(error){document.querySelector('#join-url').textContent='QR-code niet beschikbaar'}
+}
+loadJoinQr();
 refresh();setInterval(refresh,2000);
 </script>
 </body>

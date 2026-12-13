@@ -1,7 +1,10 @@
 KERSTQUIZ GEBRUIKEN EN TESTEN
 
 1. Activeer de virtuele omgeving en start de server met `python3 main.py`.
-2. Open op de tv http://<ip-van-de-laptop>:8000/screen.
+2. Open op de tv http://<ip-van-de-laptop>:8000/screen. Gebruik ook op de Mac het
+   wifi-adres (bijvoorbeeld 192.168.178.223), niet 127.0.0.1, zodat de QR-code voor
+   telefoons naar het juiste adres wijst. Als automatische detectie niet lukt, vul
+   het wifi-adres in bij `advertise_host` in config/settings.json.
 3. Open op de quizmaster-laptop http://<ip-van-de-laptop>:8000/quizmaster.
 4. Log in met de pincode uit config/settings.json. Toon de QR-code voor deelnemers.
 5. Deelnemers moeten hetzelfde wifi-netwerk gebruiken. Ze kiezen een unieke naam en
