@@ -15,9 +15,8 @@
       <h2>Kies jouw portret</h2>
       <div id="avatar-list" class="avatar-list" aria-label="Beschikbare portretten">
         {% for avatar in avatars %}
-        <button class="avatar-choice" type="button" data-avatar="{{ avatar.id }}" aria-pressed="false">
-          <img src="/static/avatars/{{ avatar.id }}.svg" alt="">
-          <span>{{ avatar.name }}</span>
+        <button class="avatar-choice" type="button" data-avatar="{{ avatar }}" aria-label="Portret {{ loop.index }}" aria-pressed="false">
+          <img src="/static/avatars/{{ avatar }}.svg" alt="">
           <small class="taken-label" hidden>Bezet</small>
         </button>
         {% endfor %}

@@ -57,10 +57,16 @@ class QuizState:
             self.question_revealed = True
 
     def reveal_results(self) -> list[dict]:
-        question_id = self.quiz["questions"][self.question_index]["id"]
+        question = self.quiz["questions"][self.question_index]
+        question_id = question["id"]
+        is_estimate = question["type"] == "estimate"
+        correct_answer = float(question["answer"]) if is_estimate else None
         results = []
         for player in self.players.values():
             response = player["answers"].get(question_id)
+            difference = None
+            if is_estimate and response is not None:
+                difference = abs(float(response["value"]) - correct_answer)
             results.append(
                 {
                     "name": player["name"],
@@ -69,7 +75,18 @@ class QuizState:
                     "correct": bool(response and response["correct"]),
                     "answer": response["value"] if response else None,
                     "points": response["points"] if response else 0,
+                    "difference": difference,
+                    "total_score": player["score"],
                 }
+            )
+        if is_estimate:
+            return sorted(
+                results,
+                key=lambda item: (
+                    item["difference"] is None,
+                    item["difference"] if item["difference"] is not None else float("inf"),
+                    item["name"].casefold(),
+                ),
             )
         return sorted(results, key=lambda item: (-item["points"], item["name"].casefold()))
 

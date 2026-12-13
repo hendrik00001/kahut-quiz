@@ -11,11 +11,33 @@
     <span>❄</span><span>✦</span><span>❄</span><span>✧</span><span>❄</span>
     <span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span>
   </div>
+  <div class="christmas-scene" aria-hidden="true">
+    <svg viewBox="0 0 1200 330" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#183b50"/><stop offset="1" stop-color="#315d62"/></linearGradient>
+        <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#eef5e5"/><stop offset="1" stop-color="#a9d2c8"/></linearGradient>
+      </defs>
+      <path fill="url(#sky)" d="M0 0h1200v330H0z"/>
+      <circle cx="970" cy="72" r="37" fill="#ffe8a6" opacity=".9"/>
+      <g fill="#fff5cf" class="twinkle-stars"><circle cx="150" cy="62" r="3"/><circle cx="270" cy="100" r="2"/><circle cx="530" cy="48" r="3"/><circle cx="760" cy="92" r="2"/><circle cx="1080" cy="138" r="2"/></g>
+      <path fill="#d5e9d8" d="M0 210Q160 135 330 214T670 194T1010 207T1200 170V330H0Z"/>
+      <path fill="url(#hill)" d="M0 260Q170 194 365 250T735 235T1055 258T1200 224V330H0Z"/>
+      <g fill="#17463d" stroke="#10372f" stroke-width="4"><path d="M102 275l53-129 53 129h-32l43 49H90l43-49z"/><path d="M1000 275l60-154 60 154h-37l48 49H989l48-49z"/><path d="M863 289l39-103 40 103h-29l34 37h-92l34-37z"/></g>
+      <g class="cabin">
+        <path fill="#a8473e" stroke="#713533" stroke-width="6" d="M427 229l132-104 135 104v94H427z"/>
+        <path fill="#f7e7c2" stroke="#713533" stroke-width="6" d="M407 232l151-119 155 119-19 18-136-101-132 101z"/>
+        <path fill="#6d4a47" d="M527 254h62v69h-62z"/><circle fill="#ffd96d" class="window-glow" cx="485" cy="263" r="17"/><circle fill="#ffd96d" class="window-glow" cx="632" cy="263" r="17"/>
+        <path fill="#75413b" d="M639 151h28v48h-28z"/><path class="smoke" d="M650 145q-18-18 4-29t-3-27" fill="none" stroke="#edf4ec" stroke-width="9" stroke-linecap="round"/>
+        <path fill="#f6ce70" d="M553 100l7-21 7 21z"/>
+      </g>
+      <g fill="#fffdf5" opacity=".9"><circle cx="360" cy="185" r="4"/><circle cx="718" cy="174" r="4"/><circle cx="790" cy="223" r="3"/><circle cx="245" cy="235" r="3"/></g>
+    </svg>
+  </div>
   <main class="hero home-hero">
     <p class="home-lights" aria-hidden="true">✨ 🔴 🟡 🟢 ✨</p>
     <h1>🎄 {{ title }} 🎄</h1>
     <p>Een vrolijke kerstquiz voor iedereen</p>
-    <button id="music-toggle" type="button" onclick="toggleJingle()">▶ Speel kerstdeuntje</button>
+    <button id="music-toggle" type="button" onclick="toggleJingle()">▶ Speel vrolijk kerstdeuntje</button>
     <nav class="home-links" aria-label="Quizpagina's">
       <a class="button" href="/join">Deelnemers</a>
       <a href="/quizmaster">Quizmaster</a>
@@ -45,8 +67,8 @@ function playJingle(){
 }
 function toggleJingle(){
   const button=document.querySelector('#music-toggle');
-  if(jingleTimer){clearInterval(jingleTimer);jingleTimer=null;button.textContent='▶ Speel kerstdeuntje';return}
-  playJingle();jingleTimer=setInterval(playJingle,2400);button.textContent='⏸ Stop kerstdeuntje';
+  if(jingleTimer){clearInterval(jingleTimer);jingleTimer=null;button.textContent='▶ Speel vrolijk kerstdeuntje';return}
+  playJingle();jingleTimer=setInterval(playJingle,2400);button.textContent='⏸ Stop muziek';
 }
 </script>
 </body>

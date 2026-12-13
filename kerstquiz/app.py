@@ -14,17 +14,8 @@ from kerstquiz.config import load_quiz, load_settings
 from kerstquiz.state import QuizState
 
 LOGGER = logging.getLogger(__name__)
-PLAYER_AVATARS = (
-    {"id": "leo", "name": "Leo"},
-    {"id": "noor", "name": "Noor"},
-    {"id": "oma", "name": "Oma"},
-    {"id": "opa", "name": "Opa"},
-    {"id": "pippa", "name": "Pippa"},
-    {"id": "sam", "name": "Sam"},
-    {"id": "tess", "name": "Tess"},
-    {"id": "yuki", "name": "Yuki"},
-)
-PLAYER_AVATAR_IDS = {avatar["id"] for avatar in PLAYER_AVATARS}
+PLAYER_AVATARS = ("leo", "noor", "oma", "opa", "pippa", "sam", "tess", "yuki")
+PLAYER_AVATAR_IDS = set(PLAYER_AVATARS)
 
 
 def get_local_network_ip(fallback: str) -> str:
@@ -78,7 +69,7 @@ def create_app() -> Flask:
         in_use = {player["avatar"] for player in state.players.values()}
         return jsonify(
             avatars=[
-                {**avatar, "available": avatar["id"] not in in_use}
+                {"id": avatar, "available": avatar not in in_use}
                 for avatar in PLAYER_AVATARS
             ]
         )
@@ -256,6 +247,20 @@ def create_app() -> Flask:
             state.started = True
             state.question_index = len(state.quiz["questions"])
             state.question_opened_at = None
+        return jsonify(ok=True)
+
+    @app.post("/api/admin/finish")
+    def admin_finish():
+        if not require_admin():
+            return jsonify(error="Log eerst in als quizmaster."), 401
+        if not state.started:
+            return jsonify(error="De quiz is nog niet gestart."), 409
+        with state.lock:
+            state.started = True
+            state.question_index = len(state.quiz["questions"])
+            state.question_opened_at = None
+            state.question_revealed = True
+        LOGGER.info("Quiz beëindigd door quizmaster")
         return jsonify(ok=True)
 
     @app.get("/api/admin/status")

@@ -98,15 +98,24 @@ function render(state){
     countdown.textContent=`${state.seconds_remaining} seconden`;
     countdown.classList.toggle('urgent',state.seconds_remaining<=10);
   }else if(state.phase==='reveal'&&newStage){
-    round.textContent='🎉 Antwoorden binnen — uitslag 🎉';
+    const estimate=q.type==='estimate';
+    round.textContent=estimate?'🏅 Wie zat het dichtst bij? 🏅':'🎉 Antwoorden binnen — uitslag 🎉';
     countdown.textContent='';
     instruction.textContent='';
     correctAnswer.hidden=false;
-    correctAnswer.textContent=`Het goede antwoord: ${state.correct_answer}`;
+    correctAnswer.textContent=estimate?`Het juiste aantal was ${state.correct_answer}`:`Het goede antwoord: ${state.correct_answer}`;
     results.hidden=false;
-    state.results.forEach(result=>{
+    const closestDifference=estimate?state.results.find(result=>result.answered)?.difference:null;
+    state.results.forEach((result,index)=>{
       const item=document.createElement('li'),image=document.createElement('img'),label=document.createElement('span');
-      const outcome=!result.answered?'⏱️ Geen antwoord':result.correct?`✅ Goed! +${result.points} punten`:'❌ Fout';
+      let outcome;
+      if(!result.answered)outcome='⏱️ Geen antwoord';
+      else if(estimate){
+        const answer=Number(result.answer),answerText=Number.isInteger(answer)?String(answer):answer.toFixed(1);
+        const distance=result.difference===0?'precies goed':`${result.difference} ernaast`;
+        outcome=`${answerText} — ${distance} — +${result.points} punten (totaal ${result.total_score})`;
+      }else outcome=result.correct?`✅ Goed! +${result.points} punten (totaal ${result.total_score})`:`❌ Fout (totaal ${result.total_score})`;
+      if(estimate&&result.answered&&result.difference===closestDifference)item.className='closest-guess';
       image.className='avatar-mini';image.src=`/static/avatars/${result.avatar}.svg`;image.alt='';
       label.textContent=`${result.name} — ${outcome}`;item.append(image,label);
       results.append(item);

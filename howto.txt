@@ -14,7 +14,9 @@ KERSTQUIZ GEBRUIKEN EN TESTEN
    De volledige vraag komt op de tv; de telefoon toont alleen de antwoordmogelijkheid.
    De tv telt per vraag af. De telefoons geven een piepje in de laatste 10 seconden.
    De uitslag verschijnt op de tv zodra iedereen heeft geantwoord of de tijd om is.
-7. De eindstand op de tv toont de nummers 1, 2 en 3.
+   Bij schatvragen toont de tv wie het dichtst bij zat, de antwoorden en de scores.
+7. Met "Quiz beëindigen" kun je eerder stoppen; de tv toont dan dezelfde eindstand.
+   Na afloop staan de nummers 1, 2 en 3 op het tv-scherm.
 
 VRAGEN AANPASSEN
 Pas data/quiz.json aan. De titel van de quiz staat bovenaan in `title`. Elke vraag heeft
