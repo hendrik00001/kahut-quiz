@@ -21,7 +21,9 @@ antwoorden op hun eigen telefoon.
 
 - Een naam is verplicht en mag niet al door een andere deelnemer worden gebruikt,
   ongeacht hoofdletters. Een portret kan maar door één speler tegelijk worden gekozen.
-- Nieuwe deelnemers kunnen zich tijdens een lopend spel niet meer aanmelden.
+- Nieuwe deelnemers kunnen zich tijdens een lopend spel niet aanmelden. Na de
+  eindstand kunnen ze wel aanmelden voor het volgende spel. De aanmeldpagina heeft
+  een teruglink naar het startscherm.
 - Na aanmelden wordt een herstelcode lokaal op de telefoon bewaard. Een paginaverversing
   herstelt de bestaande speler, portret, score en reeds ingestuurde antwoorden zolang de
   quizserver nog draait.

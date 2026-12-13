@@ -57,9 +57,7 @@ class QuizApplicationTests(unittest.TestCase):
 
     def add_player(self, name: str, avatar: str):
         client = self.app.test_client()
-        response = client.post(
-            "/api/join", json={"name": name, "avatar": avatar}
-        )
+        response = client.post("/api/join", json={"name": name, "avatar": avatar})
         self.assertEqual(response.status_code, 200, response.json)
         return client, response.json["player_id"]
 
@@ -79,10 +77,7 @@ class QuizApplicationTests(unittest.TestCase):
             self.assertTrue(all(question_ids.isdisjoint(old) for old in previous_games))
             previous_games.append(question_ids)
 
-        next_ids = {
-            question["id"]
-            for question in select_game(quiz)["questions"]
-        }
+        next_ids = {question["id"] for question in select_game(quiz)["questions"]}
         self.assertTrue(next_ids.isdisjoint(previous_games[-1]))
 
     def test_names_and_portrets_are_unique_and_reconnect_works(self) -> None:
@@ -113,8 +108,14 @@ class QuizApplicationTests(unittest.TestCase):
         correct = question["answer"]
         if question["type"] == "multiple_choice":
             wrong = next(choice for choice in question["choices"] if choice != correct)
-        else:
+        elif question["type"] == "estimate":
             wrong = correct + question["tolerance"] * 2
+        else:
+            wrong = next(
+                choice["label"]
+                for choice in question["choices"]
+                if choice["label"] != correct
+            )
 
         view = players[0][0].get("/api/state").json
         self.assertNotIn("prompt", view["question"])
@@ -163,7 +164,8 @@ class QuizApplicationTests(unittest.TestCase):
 
     def test_location_scores_by_distance_and_hides_phone_coordinates(self) -> None:
         questions = [
-            question for question in load_quiz()["questions"]
+            question
+            for question in load_quiz()["questions"]
             if question["type"] == "location"
         ]
         self.state.question_bank = {"title": "Test", "questions": questions[:1]}
@@ -202,12 +204,18 @@ class QuizApplicationTests(unittest.TestCase):
                 return False
 
             def read(self):
-                return json.dumps({"data": [{
-                    "title": "Last Christmas",
-                    "preview": "https://cdnt-preview.dzcdn.net/sample.mp3?sig=123",
-                    "link": "https://www.deezer.com/track/1",
-                    "artist": {"name": "Wham!"},
-                }]}).encode()
+                return json.dumps(
+                    {
+                        "data": [
+                            {
+                                "title": "Last Christmas",
+                                "preview": "https://cdnt-preview.dzcdn.net/sample.mp3?sig=123",
+                                "link": "https://www.deezer.com/track/1",
+                                "artist": {"name": "Wham!"},
+                            }
+                        ]
+                    }
+                ).encode()
 
         def fake_open(_request, timeout):
             self.assertGreater(timeout, 0)
@@ -225,7 +233,8 @@ class QuizApplicationTests(unittest.TestCase):
 
     def test_public_views_do_not_leak_answers_or_deezer_search_terms(self) -> None:
         music_question = next(
-            question for question in load_quiz()["questions"]
+            question
+            for question in load_quiz()["questions"]
             if question.get("deezer_query")
         )
         self.state.question_bank = {"title": "Test", "questions": [music_question]}
@@ -307,6 +316,33 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertEqual(
             {question["id"] for question in self.state.quiz["questions"]}, next_ids
         )
+
+    def test_participant_can_join_after_game_ends(self) -> None:
+        self.add_player("Henk", "leo")
+        self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
+        self.assertEqual(self.admin.post("/api/admin/finish").status_code, 200)
+
+        response = self.app.test_client().post(
+            "/api/join", json={"name": "Prissie", "avatar": "noor"}
+        )
+
+        self.assertEqual(response.status_code, 200, response.json)
+        self.assertEqual(self.admin.get("/api/admin/status").json["phase"], "finished")
+
+    def test_participant_cannot_join_during_live_game(self) -> None:
+        self.add_player("Henk", "leo")
+        self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
+
+        response = self.app.test_client().post(
+            "/api/join", json={"name": "Prissie", "avatar": "noor"}
+        )
+
+        self.assertEqual(response.status_code, 409)
+
+    def test_login_page_has_way_back_to_home(self) -> None:
+        page = self.app.test_client().get("/join").get_data(as_text=True)
+        self.assertIn('href="/"', page)
+        self.assertIn("Terug naar startscherm", page)
 
 
 if __name__ == "__main__":

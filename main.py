@@ -2,10 +2,11 @@
 
 import logging
 
-from kerstquiz.app import create_app, get_local_network_ip
+from kerstquiz.app import create_app
 from kerstquiz.config import load_settings
 from kerstquiz.deezer import start_refresh_loop
 from kerstquiz.logging_setup import configure_logging
+from kerstquiz.routes.common import get_local_network_ip
 
 
 def main() -> None:

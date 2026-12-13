@@ -17,6 +17,7 @@ Benodigd:
 5. Installeer de benodigdheden:
    python -m pip install --upgrade pip
    python -m pip install -r requirements.txt
+   Voor ontwikkelen en linten: python -m pip install -e ".[dev]"
 6. Als config/settings.json nog niet bestaat, maak je het op basis van het voorbeeld.
    Maak ook config/secrets.json als dat nog niet bestaat:
    macOS:   cp config/settings.example.json config/settings.json

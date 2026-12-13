@@ -55,10 +55,6 @@ class QuizState:
         elapsed = now - self.question_opened_at
         return max(0, math.ceil(duration - elapsed))
 
-    def time_score(self) -> int:
-        """Return a 500–1000 speed score for a correct answer."""
-        return round(1000 * self.speed_multiplier())
-
     def speed_multiplier(self) -> float:
         """Return a multiplier between 0.5 and 1 based on answer speed."""
         if self.question_opened_at is None:
@@ -73,9 +69,6 @@ class QuizState:
         remaining = max(0.0, duration - (now - self.question_opened_at))
         return 0.5 + 0.5 * remaining / duration
 
-    def speed_points(self, maximum: int = 1000) -> int:
-        return round(maximum * self.speed_multiplier())
-
     def answers_received(self, active_only: bool = False) -> int:
         if not 0 <= self.question_index < len(self.quiz["questions"]):
             return 0
@@ -86,7 +79,8 @@ class QuizState:
     def active_players(self) -> list[dict]:
         cutoff = time.monotonic() - PLAYER_ACTIVE_SECONDS
         return [
-            player for player in self.players.values()
+            player
+            for player in self.players.values()
             if player.get("last_seen", 0) >= cutoff
         ]
 
@@ -213,8 +207,11 @@ class QuizState:
         if question.get("deezer_query"):
             question["music_preview_pending"] = not bool(question.get("music_url"))
         for field in (
-            "deezer_query", "deezer_title", "deezer_artist",
-            "music_credit", "deezer_link",
+            "deezer_query",
+            "deezer_title",
+            "deezer_artist",
+            "music_credit",
+            "deezer_link",
         ):
             question.pop(field, None)
         return question
@@ -225,8 +222,14 @@ class QuizState:
         if question is None:
             return None
         for field in (
-            "prompt", "instruction", "image", "video", "audio", "music_url",
-            "time_limit", "points",
+            "prompt",
+            "instruction",
+            "image",
+            "video",
+            "audio",
+            "music_url",
+            "time_limit",
+            "points",
             "music_preview_pending",
         ):
             question.pop(field, None)

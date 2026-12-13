@@ -153,7 +153,9 @@ def validate_bank(quiz: dict) -> None:
                 message = f"Vraag {question['id']} heeft ongeldige {field}-tekst."
                 raise ValueError(message)
         for field, folder in (
-            ("image", "images"), ("video", "videos"), ("audio", "audio")
+            ("image", "images"),
+            ("video", "videos"),
+            ("audio", "audio"),
         ):
             filename = question.get(field)
             if filename:
@@ -219,18 +221,21 @@ def select_game(quiz: dict, count: int = QUESTIONS_PER_GAME) -> dict:
     add_one([question for question in available if question.get("deezer_query")])
     add_one([question for question in available if question.get("image")])
 
-    categories = list(dict.fromkeys(
-        question.get("category", "Overig") for question in available
-    ))
+    categories = list(
+        dict.fromkeys(question.get("category", "Overig") for question in available)
+    )
     random.shuffle(categories)
     for category in categories:
         if len(selected) >= count:
             break
         if not any(item.get("category", "Overig") == category for item in selected):
-            add_one([
-                question for question in available
-                if question.get("category", "Overig") == category
-            ])
+            add_one(
+                [
+                    question
+                    for question in available
+                    if question.get("category", "Overig") == category
+                ]
+            )
 
     # Keep limited special rounds spread across games instead of allowing random
     # fill to consume every music or location question in one game.
@@ -239,7 +244,8 @@ def select_game(quiz: dict, count: int = QUESTIONS_PER_GAME) -> dict:
     }
     has_music = any(item.get("deezer_query") for item in selected)
     remaining = [
-        question for question in available
+        question
+        for question in available
         if question not in selected
         and not (reserved_types["location"] and question["type"] == "location")
         and not (has_music and question.get("deezer_query"))

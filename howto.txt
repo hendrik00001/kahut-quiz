@@ -1,5 +1,14 @@
 KERSTQUIZ GEBRUIKEN EN TESTEN
 
+CODESTRUCTUUR
+- `main.py`: start logging, de quizserver en de Deezer-verversing.
+- `kerstquiz/app.py`: bouwt de Flask-app en initialiseert de quizstatus.
+- `kerstquiz/routes/`: HTTP-routes per rol; `participants.py`, `screens.py` en `admin.py`.
+- `kerstquiz/state.py`: spelstatus, timer, antwoorden en klassement.
+- `kerstquiz/scoring.py`: invoercontrole en puntentelling per vraagtype.
+- `kerstquiz/question_bank.py`: controle en selectie van vragen uit `data/quiz.json`.
+- `kerstquiz/config.py` en `kerstquiz/logging_setup.py`: instellingen en logs.
+
 1. Activeer de virtuele omgeving en start de server met `python3 main.py`.
 2. Open op de tv http://<ip-van-de-laptop>:8000/screen. Gebruik ook op de Mac het
    wifi-adres (bijvoorbeeld 192.168.178.223), niet 127.0.0.1, zodat de QR-code voor
@@ -58,6 +67,11 @@ LOSSE TESTS UITVOEREN
 Met de server gestopt, vanuit de projectmap:
   python -m unittest discover -s tests -v
 De tests gebruiken een tijdelijke vragenhistorie en veranderen je echte spelgeschiedenis niet.
+
+PYTHON LINTEN EN OPMAKEN
+Installeer eerst de ontwikkeltool met `python -m pip install -e ".[dev]"`. Controleer
+de code met `ruff check .` en `ruff format --check .`. Pas automatische opmaak toe met
+`ruff format .`.
 
 GIT: LOKALE VERSIES
 Open de terminal in de projectmap en voer één keer uit:

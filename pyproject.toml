@@ -5,6 +5,9 @@ description = "Lokale kerstquiz voor familie"
 requires-python = ">=3.11"
 dependencies = ["Flask>=3.0,<4", "qrcode[pil]>=7.4,<9"]
 
+[project.optional-dependencies]
+dev = ["ruff>=0.11,<1"]
+
 [tool.setuptools.packages.find]
 include = ["kerstquiz*"]
 

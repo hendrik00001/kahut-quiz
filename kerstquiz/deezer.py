@@ -91,8 +91,13 @@ def refresh_previews(questions: list[dict], opener=None, lock=None) -> tuple[int
                     question["deezer_link"] = link
             updated += 1
         except (
-            OSError, UnicodeDecodeError, json.JSONDecodeError,
-            URLError, TimeoutError, AttributeError, TypeError,
+            OSError,
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+            URLError,
+            TimeoutError,
+            AttributeError,
+            TypeError,
         ):
             failed += 1
     if updated:
@@ -107,6 +112,7 @@ def refresh_previews(questions: list[dict], opener=None, lock=None) -> tuple[int
 
 def start_refresh_loop(questions: list[dict], lock=None) -> threading.Thread:
     """Start a quiet background refresh at boot and every four hours."""
+
     def refresh_forever() -> None:
         while True:
             refresh_previews(questions, lock=lock)

@@ -13,7 +13,7 @@ class BelowErrorFilter(logging.Filter):
 
 def configure_logging(log_dir: Path | None = None) -> None:
     log_dir = log_dir or Path(__file__).resolve().parent.parent / "logs"
-    log_dir.mkdir(exist_ok=True)
+    log_dir.mkdir(parents=True, exist_ok=True)
     info_handler = logging.FileHandler(log_dir / "info.log", encoding="utf-8")
     info_handler.setLevel(logging.INFO)
     info_handler.addFilter(BelowErrorFilter())

@@ -31,9 +31,7 @@ def load_settings() -> dict:
         raise ValueError("config/secrets.json moet een JSON-object bevatten.")
     pin = secret_values.get("admin_pin")
     if not isinstance(pin, str) or not pin.strip():
-        raise ValueError(
-            "Vul een quizmaster-pincode in config/secrets.json in."
-        )
+        raise ValueError("Vul een quizmaster-pincode in config/secrets.json in.")
     settings["admin_pin"] = pin.strip()
     port = settings.get("port")
     if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
