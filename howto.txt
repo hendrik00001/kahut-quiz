@@ -6,11 +6,13 @@ KERSTQUIZ GEBRUIKEN EN TESTEN
    telefoons naar het juiste adres wijst. Als automatische detectie niet lukt, vul
    het wifi-adres in bij `advertise_host` in config/settings.json.
 3. Open op de quizmaster-laptop http://<ip-van-de-laptop>:8000/quizmaster.
-4. Log in met de pincode uit config/settings.json. Toon de QR-code voor deelnemers.
+4. Log in met de pincode uit config/settings.json. De QR-code staat op het tv-scherm.
 5. Deelnemers moeten hetzelfde wifi-netwerk gebruiken. Ze kiezen een unieke naam en
    een vrij comic-portret; zowel namen als portretten kunnen maar één keer worden
    gebruikt. Het gekozen portret blijft tijdens het spelen zichtbaar.
-6. Klik in het quizmaster-dashboard op "Quiz starten" en daarna op "Volgende vraag".
+6. De statusknop toont de quizfase en het huidige vraagnummer. Klik op "Quiz starten"
+   en daarna op "Volgende vraag". Met "Pauzeren" bevriest de timer; klik op
+   "Hervatten" om verder te gaan.
    De volledige vraag komt op de tv; de telefoon toont alleen de antwoordmogelijkheid.
    De tv telt per vraag af. De telefoons geven een piepje in de laatste 10 seconden.
    De uitslag verschijnt op de tv zodra iedereen heeft geantwoord of de tijd om is.

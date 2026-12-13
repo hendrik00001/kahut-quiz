@@ -11,6 +11,8 @@ class QuizState:
         self.players: dict[str, dict] = {}
         self.question_index = -1
         self.started = False
+        self.paused = False
+        self.paused_at: float | None = None
         self.question_opened_at: float | None = None
         self.question_revealed = False
         self.quiz: dict = {"questions": [], "title": "Kerstquiz"}
@@ -21,18 +23,33 @@ class QuizState:
             self.question_index = index
             self.question_opened_at = time.monotonic()
             self.question_revealed = False
+            self.paused = False
+            self.paused_at = None
+
+    def toggle_pause(self) -> bool:
+        with self.lock:
+            if self.paused:
+                if self.question_opened_at is not None and self.paused_at is not None:
+                    self.question_opened_at += time.monotonic() - self.paused_at
+                self.paused = False
+                self.paused_at = None
+            else:
+                self.paused = True
+                self.paused_at = time.monotonic()
+            return self.paused
 
     def seconds_remaining(self) -> int:
         if self.question_opened_at is None or self.question_revealed:
             return 0
         question = self.quiz["questions"][self.question_index]
         duration = max(1, int(question.get("time_limit", 30)))
-        elapsed = time.monotonic() - self.question_opened_at
+        now = self.paused_at if self.paused and self.paused_at is not None else time.monotonic()
+        elapsed = now - self.question_opened_at
         return max(0, math.ceil(duration - elapsed))
 
     def maybe_reveal(self) -> None:
         with self.lock:
-            if not self.started or self.question_revealed:
+            if not self.started or self.paused or self.question_revealed:
                 return
             if not 0 <= self.question_index < len(self.quiz["questions"]):
                 return

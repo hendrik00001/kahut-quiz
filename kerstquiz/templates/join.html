@@ -108,23 +108,33 @@ async function refresh(){
   const questionId=data.question?.id||'';
   if(questionId!==timerQuestionId){timerQuestionId=questionId;lastBeepSecond=null}
   if(data.phase==='answering'&&data.seconds_remaining>0&&data.seconds_remaining<=10&&data.seconds_remaining!==lastBeepSecond){beep();lastBeepSecond=data.seconds_remaining}
-  if(data.phase==='reveal'){
+  const status=document.querySelector('#status');
+  if(data.phase==='reveal'||data.phase==='finished'){
     area.replaceChildren();area.dataset.questionId='';
-    document.querySelector('#status').textContent='De uitslag verschijnt op het tv-scherm.';
-    document.querySelector('#status').className='feedback';return;
+    status.className='feedback success';
+    if(data.rank){
+      const place=data.rank===1?'1e':`${data.rank}e`;
+      status.textContent=data.phase==='finished'?`🏆 Je bent ${place} geworden!`:`Je staat nu ${place} van ${data.participant_count} deelnemers.`;
+    }else status.textContent=data.phase==='finished'?'De quiz is afgelopen.':'De antwoorden zijn binnen.';
+    return;
   }
-  if(area.dataset.questionId===questionId)return;
-  area.replaceChildren();area.dataset.questionId=questionId;
-  const status=document.querySelector('#status');status.textContent='';status.className='feedback';
-  if(data.question&&data.answered){status.textContent='✅ Antwoord verstuurd. Wacht op de uitslag op het tv-scherm.';status.className='feedback success'}
-  else if(data.question&&data.question.type==='multiple_choice'){
-    data.question.choices.forEach(choice=>{
-      const button=document.createElement('button');button.textContent=choice;button.onclick=()=>send(choice,button);area.append(button);
-    });
-  }else if(data.question){
-    const input=document.createElement('input');input.id='guess';input.type='number';input.placeholder='Jouw antwoord';
-    const button=document.createElement('button');button.textContent='Verstuur';button.onclick=()=>send(input.value,button);area.append(input,button);
-  }else if(data.finished){area.textContent='Quiz afgelopen. Kijk naar het tv-scherm voor de eindstand.'}
+  if(area.dataset.questionId!==questionId){
+    area.replaceChildren();area.dataset.questionId=questionId;
+    if(data.question&&!data.answered&&data.question.type==='multiple_choice'){
+      data.question.choices.forEach(choice=>{
+        const button=document.createElement('button');button.textContent=choice;button.onclick=()=>send(choice,button);area.append(button);
+      });
+    }else if(data.question&&!data.answered){
+      const input=document.createElement('input');input.id='guess';input.type='number';input.placeholder='Jouw antwoord';
+      const button=document.createElement('button');button.textContent='Verstuur';button.onclick=()=>send(input.value,button);area.append(input,button);
+    }
+  }
+  area.querySelectorAll('button,input').forEach(control=>{
+    control.disabled=data.phase==='paused'||data.answered;
+  });
+  if(data.answered){status.className='feedback success';status.textContent='✅ Antwoord verstuurd. Wacht op de uitslag op het tv-scherm.'}
+  else if(data.phase==='paused'){status.className='feedback';status.textContent='Quiz gepauzeerd. Wacht even.'}
+  else{status.textContent='';status.className='feedback'}
 }
 
 loadAvatars();

@@ -15,9 +15,8 @@
     <h2 id="prompt">Welkom bij de kerstquiz!</h2>
     <p id="countdown" class="tv-countdown" aria-live="off"></p>
     <section id="join-panel" class="tv-join">
-      <strong>Scan de QR-code om aan te sluiten</strong>
+      <strong>Scan de QR-code</strong>
       <img id="join-qr" alt="QR-code om deel te nemen">
-      <span id="join-url"></span>
     </section>
     <div id="choices" class="tv-choices"></div>
     <img id="image" class="tv-media" alt="Afbeelding bij de vraag" hidden>
@@ -53,7 +52,9 @@ function render(state){
   const podium=document.querySelector('#podium');
   const results=document.querySelector('#results');
   const correctAnswer=document.querySelector('#correct-answer');
-  document.querySelector('#join-panel').hidden=state.phase!=='lobby';
+  const joinPanel=document.querySelector('#join-panel');
+  joinPanel.hidden=state.phase==='finished';
+  joinPanel.classList.toggle('compact',state.phase!=='lobby'&&state.phase!=='finished');
   if(newStage){
     choices.replaceChildren();podium.replaceChildren();results.replaceChildren();
     results.hidden=true;
@@ -97,6 +98,11 @@ function render(state){
   if(state.phase==='answering'){
     countdown.textContent=`${state.seconds_remaining} seconden`;
     countdown.classList.toggle('urgent',state.seconds_remaining<=10);
+    countdown.classList.remove('paused');
+  }else if(state.phase==='paused'){
+    countdown.textContent='⏸ Gepauzeerd';
+    countdown.classList.remove('urgent');
+    countdown.classList.add('paused');
   }else if(state.phase==='reveal'&&newStage){
     const estimate=q.type==='estimate';
     round.textContent=estimate?'🏅 Wie zat het dichtst bij? 🏅':'🎉 Antwoorden binnen — uitslag 🎉';
@@ -132,8 +138,7 @@ async function loadJoinQr(){
     if(!response.ok)throw new Error('Gebruik het wifi-adres van de Mac');
     const qr=await response.json();
     document.querySelector('#join-qr').src=qr.data;
-    document.querySelector('#join-url').textContent=qr.url;
-  }catch(error){document.querySelector('#join-url').textContent='QR-code niet beschikbaar'}
+  }catch(error){document.querySelector('#join-panel').querySelector('strong').textContent='QR-code niet beschikbaar'}
 }
 loadJoinQr();
 refresh();setInterval(refresh,1000);

@@ -42,6 +42,8 @@ def current_phase(state: QuizState) -> str:
         return "finished"
     if state.question_revealed:
         return "reveal"
+    if state.paused:
+        return "paused"
     return "answering"
 
 
@@ -107,12 +109,21 @@ def create_app() -> Flask:
         state.maybe_reveal()
         player = state.players.get(session.get("player_id"))
         phase = current_phase(state)
-        question = state.participant_question() if phase == "answering" else None
+        question = state.participant_question() if phase in {"answering", "paused"} else None
+        leaderboard = state.leaderboard()
+        rank = None
+        if player:
+            rank = 1 + sum(
+                competitor["score"] > player["score"]
+                for competitor in state.players.values()
+            )
         return jsonify(
             question=question,
             answered=bool(player and question and question["id"] in player["answers"]),
             phase=phase,
             seconds_remaining=state.seconds_remaining(),
+            rank=rank,
+            participant_count=len(state.players),
             player=(
                 {"name": player["name"], "avatar": player["avatar"]}
                 if player else None
@@ -144,7 +155,7 @@ def create_app() -> Flask:
     def screen_state():
         state.maybe_reveal()
         phase = current_phase(state)
-        active_question = state.public_question() if phase in {"answering", "reveal"} else None
+        active_question = state.public_question() if phase in {"answering", "paused", "reveal"} else None
         results = state.reveal_results() if phase == "reveal" else []
         return jsonify(
             question=active_question,
@@ -176,6 +187,8 @@ def create_app() -> Flask:
                 return jsonify(error="Er is nu geen vraag actief."), 409
             if state.question_revealed:
                 return jsonify(error="De tijd is om; deze vraag is gesloten."), 409
+            if state.paused:
+                return jsonify(error="De quiz is gepauzeerd."), 409
             player = state.players[player_id]
             qid = question["id"]
             if qid in player["answers"]:
@@ -249,6 +262,15 @@ def create_app() -> Flask:
             state.question_opened_at = None
         return jsonify(ok=True)
 
+    @app.post("/api/admin/pause")
+    def admin_pause():
+        if not require_admin():
+            return jsonify(error="Log eerst in als quizmaster."), 401
+        if current_phase(state) not in {"answering", "paused"}:
+            return jsonify(error="Er is geen actieve vraag om te pauzeren."), 409
+        paused = state.toggle_pause()
+        return jsonify(ok=True, paused=paused)
+
     @app.post("/api/admin/finish")
     def admin_finish():
         if not require_admin():
@@ -260,6 +282,8 @@ def create_app() -> Flask:
             state.question_index = len(state.quiz["questions"])
             state.question_opened_at = None
             state.question_revealed = True
+            state.paused = False
+            state.paused_at = None
         LOGGER.info("Quiz beëindigd door quizmaster")
         return jsonify(ok=True)
 
