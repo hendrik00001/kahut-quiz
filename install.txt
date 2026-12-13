@@ -17,7 +17,7 @@ Benodigd:
 5. Installeer de benodigdheden:
    python -m pip install --upgrade pip
    python -m pip install -r requirements.txt
-6. Zet een eigen beheerderspincode in config/settings.json.
+6. Zet een eigen quizmaster-pincode in config/settings.json.
 7. Start met: python main.py
 
 De server meldt het adres en schrijft logs/kerstquiz.log. Laptop en deelnemers moeten

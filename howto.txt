@@ -1,17 +1,23 @@
 KERSTQUIZ GEBRUIKEN EN TESTEN
 
-1. Start de server met `python main.py`.
-2. Open op de laptop http://127.0.0.1:8000/admin.
-3. Log in met de pincode uit config/settings.json.
-4. Scan de getoonde QR-code met een telefoon of tablet op hetzelfde wifi-netwerk.
-5. Vul een naam in. De beheerder ziet de deelnemers en kan de quiz starten.
-6. Gebruik "Volgende vraag" om door te gaan. Antwoorden en scores verschijnen vanzelf.
-7. Na de laatste vraag verschijnt de eindstand; de eerste drie staan bovenaan.
+1. Activeer de virtuele omgeving en start de server met `python3 main.py`.
+2. Open op de tv http://<ip-van-de-laptop>:8000/screen.
+3. Open op de quizmaster-laptop http://<ip-van-de-laptop>:8000/quizmaster.
+4. Log in met de pincode uit config/settings.json. Toon de QR-code voor deelnemers.
+5. Deelnemers moeten hetzelfde wifi-netwerk gebruiken. Ze kiezen een unieke naam en
+   een icoon. Het icoon verschijnt in de tussenstand.
+6. Klik in het quizmaster-dashboard op "Quiz starten" en daarna op "Volgende vraag".
+   De volledige vraag komt op de tv; de telefoon toont alleen de antwoordmogelijkheid.
+7. De eindstand op de tv toont de nummers 1, 2 en 3.
 
 VRAGEN AANPASSEN
 Pas data/quiz.json aan. Elke vraag heeft een unieke id en type. Gebruik
 multiple_choice met choices/answer of estimate met een numeriek answer/tolerance.
-Afbeeldingen komen later in kerstquiz/static/images en de bestandsnaam staat bij image.
+De prompt wordt op het tv-scherm getoond; telefoons tonen alleen de antwoordknoppen.
+Voor media kun je optionele velden gebruiken: `image` verwijst naar een bestand in
+kerstquiz/static/images, `video` naar kerstquiz/static/videos en `audio` naar
+kerstquiz/static/audio. `music_url` kan een audio-preview-URL bevatten. De bestanden
+en links moeten bereikbaar zijn vanaf het tv-scherm.
 
 DEBUGGEN IN VISUAL STUDIO CODE
 Kies links Run and Debug > create a launch.json > Python Debugger > Python File.

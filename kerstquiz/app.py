@@ -12,6 +12,7 @@ from kerstquiz.config import load_quiz, load_settings
 from kerstquiz.state import QuizState
 
 LOGGER = logging.getLogger(__name__)
+PLAYER_AVATARS = ("🎄", "⭐", "🦌", "🎅", "🎁", "❄️", "🐧", "🧦", "🍪", "🔔")
 
 
 def create_app() -> Flask:
@@ -29,16 +30,26 @@ def create_app() -> Flask:
 
     @app.get("/join")
     def join_page():
-        return render_template("join.html")
+        return render_template("join.html", avatars=PLAYER_AVATARS)
 
     @app.post("/api/join")
     def join():
-        name = request.json.get("name", "").strip()[:24]
+        payload = request.json or {}
+        name = str(payload.get("name", "")).strip()[:24]
         if not name:
             return jsonify(error="Vul je naam in."), 400
+        avatar = payload.get("avatar", "🎄")
+        if avatar not in PLAYER_AVATARS:
+            return jsonify(error="Kies een geldig icoon."), 400
         player_id = secrets.token_urlsafe(16)
         with state.lock:
+            if any(
+                player["name"].casefold() == name.casefold()
+                for player in state.players.values()
+            ):
+                return jsonify(error="Deze naam is al in gebruik. Kies een andere naam."), 409
             state.players[player_id] = {"name": name, "score": 0, "answers": {}}
+            state.players[player_id]["avatar"] = avatar
         session["player_id"] = player_id
         LOGGER.info("Deelnemer aangemeld: %s", name)
         return jsonify(ok=True)
@@ -47,10 +58,25 @@ def create_app() -> Flask:
     def public_state():
         player = state.players.get(session.get("player_id"))
         return jsonify(
-            question=state.public_question(),
-            leaderboard=state.leaderboard(),
+            question=state.participant_question(),
             player=player["name"] if player else None,
             title=state.quiz["title"],
+            finished=state.started and state.question_index >= len(state.quiz["questions"]),
+        )
+
+    @app.get("/screen")
+    def tv_screen():
+        return render_template("screen.html", title=state.quiz["title"])
+
+    @app.get("/api/screen-state")
+    def screen_state():
+        return jsonify(
+            question=state.public_question(),
+            leaderboard=state.leaderboard(),
+            title=state.quiz["title"],
+            index=state.question_index,
+            total=len(state.quiz["questions"]),
+            started=state.started,
             finished=state.started and state.question_index >= len(state.quiz["questions"]),
         )
 
@@ -85,8 +111,9 @@ def create_app() -> Flask:
         return jsonify(ok=True, points=points)
 
     @app.get("/admin")
+    @app.get("/quizmaster")
     def admin_page():
-        return render_template("admin.html", title=state.quiz["title"])
+        return render_template("admin.html", title=state.quiz["title"], avatars=PLAYER_AVATARS)
 
     @app.post("/api/admin/login")
     def admin_login():
@@ -101,7 +128,7 @@ def create_app() -> Flask:
     @app.post("/api/admin/start")
     def admin_start():
         if not require_admin():
-            return jsonify(error="Log eerst in als beheerder."), 401
+            return jsonify(error="Log eerst in als quizmaster."), 401
         state.started = True
         state.question_index = 0
         return jsonify(ok=True)
@@ -109,7 +136,7 @@ def create_app() -> Flask:
     @app.post("/api/admin/next")
     def admin_next():
         if not require_admin():
-            return jsonify(error="Log eerst in als beheerder."), 401
+            return jsonify(error="Log eerst in als quizmaster."), 401
         state.question_index = min(state.question_index + 1, len(state.quiz["questions"]))
         state.started = True
         return jsonify(ok=True)
@@ -117,7 +144,7 @@ def create_app() -> Flask:
     @app.get("/api/admin/status")
     def admin_status():
         if not require_admin():
-            return jsonify(error="Log eerst in als beheerder."), 401
+            return jsonify(error="Log eerst in als quizmaster."), 401
         question = state.public_question()
         return jsonify(
             question=question,
@@ -130,7 +157,7 @@ def create_app() -> Flask:
     @app.get("/api/admin/qr")
     def qr_code():
         if not require_admin():
-            return jsonify(error="Log eerst in als beheerder."), 401
+            return jsonify(error="Log eerst in als quizmaster."), 401
         host = request.host.split(":")[0]
         url = f"http://{host}:{settings['port']}/join"
         image = qrcode.make(url)

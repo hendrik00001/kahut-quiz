@@ -19,8 +19,24 @@ class QuizState:
         question.pop("tolerance", None)
         return question
 
+    def participant_question(self) -> dict | None:
+        """Return only the answer controls; the prompt belongs on the TV screen."""
+        question = self.public_question()
+        if question is None:
+            return None
+        for field in ("prompt", "image", "video", "audio", "music_url"):
+            question.pop(field, None)
+        return question
+
     def leaderboard(self) -> list[dict]:
         return sorted(
-            ({"name": p["name"], "score": p["score"]} for p in self.players.values()),
+            (
+                {
+                    "name": p["name"],
+                    "avatar": p["avatar"],
+                    "score": p["score"],
+                }
+                for p in self.players.values()
+            ),
             key=lambda player: (-player["score"], player["name"].casefold()),
         )

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} – TV-scherm</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="tv-body">
+  <main class="tv" id="tv">
+    <p class="tv-kicker">🎄 Familiequiz 🎄</p>
+    <h1 id="title">{{ title }}</h1>
+    <p id="round" class="tv-round"></p>
+    <h2 id="prompt">Welkom bij de kerstquiz!</h2>
+    <div id="choices" class="tv-choices"></div>
+    <img id="image" class="tv-media" alt="Afbeelding bij de vraag" hidden>
+    <video id="video" class="tv-media" controls playsinline hidden></video>
+    <audio id="audio" controls hidden></audio>
+    <ol id="podium" class="podium" hidden></ol>
+  </main>
+<script>
+function showMedia(question){
+  const image=document.querySelector('#image');
+  const video=document.querySelector('#video');
+  const audio=document.querySelector('#audio');
+  image.hidden=!question.image;
+  video.hidden=!question.video;
+  audio.hidden=!(question.audio||question.music_url);
+  if(question.image)image.src='/static/images/'+question.image;
+  if(question.video){video.src='/static/videos/'+question.video;video.load()}
+  if(question.audio||question.music_url){audio.src=question.music_url||('/static/audio/'+question.audio);audio.load()}
+}
+function render(state){
+  const q=state.question;
+  const stage=state.finished?'finished':q?q.id:'intro';
+  const main=document.querySelector('#tv');
+  if(main.dataset.stage===stage)return;
+  main.dataset.stage=stage;
+  const prompt=document.querySelector('#prompt');
+  const choices=document.querySelector('#choices');
+  const round=document.querySelector('#round');
+  const podium=document.querySelector('#podium');
+  choices.replaceChildren();podium.replaceChildren();
+  document.querySelector('#image').hidden=true;
+  document.querySelector('#video').hidden=true;
+  document.querySelector('#audio').hidden=true;
+  if(state.finished){
+    round.textContent='🎉 Eindstand 🎉';
+    prompt.textContent='Gefeliciteerd aan onze winnaars!';
+    podium.hidden=false;
+    state.leaderboard.slice(0,3).forEach((player,index)=>{
+      const item=document.createElement('li');
+      item.textContent=`${['🥇','🥈','🥉'][index]} ${player.avatar} ${player.name} — ${player.score} punten`;
+      podium.append(item);
+    });
+    return;
+  }
+  podium.hidden=true;
+  if(!q){round.textContent='Maak je klaar…';prompt.textContent='Scan de QR-code en doe mee!';return}
+  round.textContent=`Vraag ${state.index+1} van ${state.total}`;
+  prompt.textContent=q.prompt;
+  (q.choices||[]).forEach((choice,index)=>{
+    const item=document.createElement('div');
+    item.className='tv-choice';
+    item.textContent=`${String.fromCharCode(65+index)}. ${choice}`;
+    choices.append(item);
+  });
+  showMedia(q);
+}
+async function refresh(){
+  try{const response=await fetch('/api/screen-state');render(await response.json())}
+  catch(error){document.querySelector('#round').textContent='Verbinding met quizserver verbroken'}
+}
+refresh();setInterval(refresh,2000);
+</script>
+</body>
+</html>
