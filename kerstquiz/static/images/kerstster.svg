@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-label="Kerstster met rode bladeren">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#fff5cf"/><stop offset="1" stop-color="#f2c879" stop-opacity="0"/></radialGradient>
+    <linearGradient id="leaf" x2="0.8" y2="1"><stop stop-color="#e84748"/><stop offset="1" stop-color="#9c172d"/></linearGradient>
+  </defs>
+  <rect width="900" height="560" rx="36" fill="#183b2d"/>
+  <circle cx="450" cy="270" r="210" fill="url(#glow)" opacity=".55"/>
+  <g fill="url(#leaf)" stroke="#ffd17a" stroke-width="5" stroke-linejoin="round">
+    <path d="M450 260Q310 205 335 92Q438 112 450 260Z"/>
+    <path d="M450 260Q375 112 465 54Q535 145 450 260Z"/>
+    <path d="M450 260Q485 96 600 112Q590 222 450 260Z"/>
+    <path d="M450 260Q605 195 655 285Q545 350 450 260Z"/>
+    <path d="M450 260Q575 360 510 460Q420 405 450 260Z"/>
+    <path d="M450 260Q435 428 320 418Q330 305 450 260Z"/>
+    <path d="M450 260Q295 335 242 245Q350 178 450 260Z"/>
+    <path d="M450 260Q325 150 390 67Q483 127 450 260Z"/>
+  </g>
+  <g fill="#f8d75e" stroke="#fff0ad" stroke-width="4">
+    <circle cx="440" cy="255" r="17"/><circle cx="470" cy="250" r="14"/>
+    <circle cx="455" cy="280" r="16"/><circle cx="425" cy="280" r="11"/>
+  </g>
+</svg>

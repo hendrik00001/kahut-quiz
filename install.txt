@@ -17,8 +17,13 @@ Benodigd:
 5. Installeer de benodigdheden:
    python -m pip install --upgrade pip
    python -m pip install -r requirements.txt
-6. Zet een eigen quizmaster-pincode in config/settings.json.
-7. Start met: python main.py
+6. Alleen als config/settings.json nog niet bestaat, maak je het op basis van het
+   voorbeeld. Voer deze kopieeropdracht niet uit als je je pincode al hebt ingesteld:
+   macOS:   cp config/settings.example.json config/settings.json
+   Windows PowerShell: Copy-Item config/settings.example.json config/settings.json
+7. Zet een eigen quizmaster-pincode in config/settings.json. Dit bestand wordt bewust
+   niet met Git gedeeld; deel het nooit in een openbare repository.
+8. Start met: python main.py
 
 De server meldt het adres en schrijft logs/kerstquiz.log. Laptop en deelnemers moeten
 op hetzelfde vertrouwde wifi-netwerk zitten. Sta Python toe in de firewall als het

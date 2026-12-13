@@ -14,6 +14,7 @@
     <p id="instruction" class="tv-instruction"></p>
     <h2 id="prompt">Welkom bij de kerstquiz!</h2>
     <p id="countdown" class="tv-countdown" aria-live="off"></p>
+    <p id="answer-progress" class="answer-progress" hidden></p>
     <section id="join-panel" class="tv-join">
       <strong>Scan de QR-code</strong>
       <img id="join-qr" alt="QR-code om deel te nemen">
@@ -24,6 +25,7 @@
     <audio id="audio" controls hidden></audio>
     <p id="correct-answer" class="tv-correct" hidden></p>
     <ol id="results" class="tv-results" hidden></ol>
+    <div id="vote-counts" class="vote-counts" hidden></div>
     <ol id="podium" class="podium" hidden></ol>
   </main>
 <script>
@@ -51,6 +53,8 @@ function render(state){
   const round=document.querySelector('#round');
   const podium=document.querySelector('#podium');
   const results=document.querySelector('#results');
+  const voteCounts=document.querySelector('#vote-counts');
+  const answerProgress=document.querySelector('#answer-progress');
   const correctAnswer=document.querySelector('#correct-answer');
   const joinPanel=document.querySelector('#join-panel');
   joinPanel.hidden=state.phase==='finished';
@@ -58,6 +62,10 @@ function render(state){
   if(newStage){
     choices.replaceChildren();podium.replaceChildren();results.replaceChildren();
     results.hidden=true;
+    document.querySelector('#video').pause();
+    document.querySelector('#audio').pause();
+    voteCounts.hidden=true;voteCounts.replaceChildren();
+    answerProgress.hidden=true;
     document.querySelector('#image').hidden=true;
     document.querySelector('#video').hidden=true;
     document.querySelector('#audio').hidden=true;
@@ -84,7 +92,7 @@ function render(state){
     return;
   }
   if(newStage){
-    round.textContent=`Vraag ${state.index+1} van ${state.total}`;
+    round.textContent=`Vraag ${state.index+1} van ${state.total}${q.category?' · '+q.category:''}`;
     prompt.textContent=q.prompt;
     instruction.textContent=q.instruction||'';
     (q.choices||[]).forEach((choice,index)=>{
@@ -94,6 +102,10 @@ function render(state){
       choices.append(item);
     });
     showMedia(q);
+  }
+  if(state.phase==='answering'||state.phase==='paused'){
+    answerProgress.hidden=false;
+    answerProgress.textContent=`${state.answers_received} van ${state.player_count} antwoorden binnen`;
   }
   if(state.phase==='answering'){
     countdown.textContent=`${state.seconds_remaining} seconden`;
@@ -110,7 +122,19 @@ function render(state){
     instruction.textContent='';
     correctAnswer.hidden=false;
     correctAnswer.textContent=estimate?`Het juiste aantal was ${state.correct_answer}`:`Het goede antwoord: ${state.correct_answer}`;
+    answerProgress.hidden=false;
+    answerProgress.textContent=`${state.answers_received} van ${state.player_count} antwoorden ontvangen`;
     results.hidden=false;
+    voteCounts.hidden=estimate;
+    voteCounts.replaceChildren();
+    if(!estimate){
+      Object.entries(state.option_counts).forEach(([choice,count])=>{
+        const item=document.createElement('span');
+        item.className=choice===state.correct_answer?'vote-count correct-vote':'vote-count';
+        item.textContent=`${choice}: ${count}`;
+        voteCounts.append(item);
+      });
+    }
     const closestDifference=estimate?state.results.find(result=>result.answered)?.difference:null;
     state.results.forEach((result,index)=>{
       const item=document.createElement('li'),image=document.createElement('img'),label=document.createElement('span');

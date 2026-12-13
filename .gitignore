@@ -3,5 +3,8 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .env
+config/settings.json
 logs/*.log
+data/played_questions.json
+data/played_questions.tmp
 .DS_Store

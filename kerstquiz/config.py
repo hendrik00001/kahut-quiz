@@ -12,7 +12,13 @@ def load_json(path: Path) -> dict:
 
 
 def load_settings() -> dict:
-    return load_json(ROOT / "config" / "settings.json")
+    settings_path = ROOT / "config" / "settings.json"
+    if not settings_path.is_file():
+        raise FileNotFoundError(
+            "Maak config/settings.json op basis van config/settings.example.json "
+            "en kies een eigen quizmaster-pincode."
+        )
+    return load_json(settings_path)
 
 
 def load_quiz() -> dict:

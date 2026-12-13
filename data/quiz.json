@@ -2,26 +2,1324 @@
   "title": "Lindenheuvel Kerstquiz",
   "questions": [
     {
-      "id": "q1",
+      "id": "q001",
       "type": "multiple_choice",
-      "prompt": "Welke kleur heeft de neus van Rudolph?",
-      "instruction": "Kies een kleur",
+      "category": "Kerst",
+      "prompt": "Welke kleur heeft Rudolphs neus?",
+      "instruction": "Kies het juiste antwoord",
       "image": null,
-      "choices": ["Blauw", "Rood", "Groen", "Goud"],
+      "choices": [
+        "Blauw",
+        "Groen",
+        "Rood",
+        "Goud"
+      ],
       "answer": "Rood",
-      "points": 10,
-      "time_limit": 30
+      "points": 1000,
+      "time_limit": 45
     },
     {
-      "id": "q2",
+      "id": "q002",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "In welk land werd de moderne kerstboomtraditie populair?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Duitsland",
+        "Spanje",
+        "Japan",
+        "Brazilië"
+      ],
+      "answer": "Duitsland",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q003",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Hoeveel zondagen telt de advent meestal?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Vier",
+        "Drie",
+        "Twee",
+        "Vijf"
+      ],
+      "answer": "Vier",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q004",
+      "type": "multiple_choice",
+      "category": "Kerstfilm",
+      "prompt": "In welke Amerikaanse staat woont de familie McCallister in Home Alone?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Illinois",
+        "Ohio",
+        "Oregon",
+        "Florida"
+      ],
+      "answer": "Illinois",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q005",
+      "type": "multiple_choice",
+      "category": "Kerstmuziek",
+      "prompt": "Wie zingt All I Want for Christmas Is You?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Dolly Parton",
+        "Adele",
+        "Mariah Carey",
+        "Celine Dion"
+      ],
+      "answer": "Mariah Carey",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q006",
+      "type": "multiple_choice",
+      "category": "Kerstmuziek",
+      "prompt": "Wie componeerde het ballet De Notenkraker?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Frédéric Chopin",
+        "Wolfgang Amadeus Mozart",
+        "Pjotr Iljitsj Tsjaikovski",
+        "Johann Strauss"
+      ],
+      "answer": "Pjotr Iljitsj Tsjaikovski",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q007",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "In welk land werd Stille Nacht voor het eerst uitgevoerd?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Oostenrijk",
+        "Italië",
+        "Nederland",
+        "Canada"
+      ],
+      "answer": "Oostenrijk",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q008",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Welke plant met rode bladeren komt oorspronkelijk uit Mexico?",
+      "instruction": "Kies het juiste antwoord",
+      "image": "kerstster.svg",
+      "choices": [
+        "Kerstster (poinsettia)",
+        "Maretak",
+        "Klimop",
+        "Hulst"
+      ],
+      "answer": "Kerstster (poinsettia)",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q009",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Op welke datum valt Tweede Kerstdag?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "25 december",
+        "24 december",
+        "26 december",
+        "31 december"
+      ],
+      "answer": "26 december",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q010",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Welke drie geschenken brachten de wijzen volgens het kerstverhaal?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Goud, zijde en zout",
+        "Goud, wierook en mirre",
+        "Honing, melk en olie",
+        "Zilver, brood en wijn"
+      ],
+      "answer": "Goud, wierook en mirre",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q011",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Waar komt de kerstman volgens het bekende verhaal vandaan?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De Noordpool",
+        "IJsland",
+        "Lapland, Finland",
+        "De Zuidpool"
+      ],
+      "answer": "De Noordpool",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q012",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Onder welke plant wordt traditioneel gekust?",
+      "instruction": "Kies het juiste antwoord",
+      "image": "maretak.svg",
+      "choices": [
+        "Hulst",
+        "Klimop",
+        "Maretak",
+        "Kerstster"
+      ],
+      "answer": "Maretak",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q013",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Welke beroemde Nederlandse lekkernij hoort vaak bij Sinterklaas?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Oliebollen",
+        "Paaseitjes",
+        "Stroopwafels",
+        "Pepernoten"
+      ],
+      "answer": "Pepernoten",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q014",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Op welke datum is pakjesavond in Nederland?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "5 december",
+        "6 december",
+        "31 december",
+        "24 december"
+      ],
+      "answer": "5 december",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q015",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "In welke plaats werd Jezus volgens het kerstverhaal geboren?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Nazareth",
+        "Bethlehem",
+        "Rome",
+        "Jeruzalem"
+      ],
+      "answer": "Bethlehem",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q016",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Waar staat het eiland Christmas Island?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "In de Noordzee",
+        "In de Middellandse Zee",
+        "In de Indische Oceaan",
+        "In de Atlantische Oceaan"
+      ],
+      "answer": "In de Indische Oceaan",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q017",
+      "type": "multiple_choice",
+      "category": "Kerstmuziek",
+      "prompt": "Wat is de oorspronkelijke titel van Jingle Bells?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Rudolph's Sleigh",
+        "A Christmas Ride",
+        "The One Horse Open Sleigh",
+        "Winter Bells"
+      ],
+      "answer": "The One Horse Open Sleigh",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q018",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Welk land schenkt jaarlijks een kerstboom aan Londen voor Trafalgar Square?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "IJsland",
+        "Zweden",
+        "Noorwegen",
+        "Denemarken"
+      ],
+      "answer": "Noorwegen",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q019",
+      "type": "multiple_choice",
+      "category": "Kerstfilm",
+      "prompt": "Hoe heet de groene kersthater uit het verhaal van Dr. Seuss?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "The Grinch",
+        "Frosty",
+        "Shrek",
+        "Scrooge"
+      ],
+      "answer": "The Grinch",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q020",
+      "type": "multiple_choice",
+      "category": "Kerst",
+      "prompt": "Welk dier trekt traditioneel de slee van de kerstman?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Paarden",
+        "Husky's",
+        "Elanden",
+        "Rendieren"
+      ],
+      "answer": "Rendieren",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q021",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Wat is de hoofdstad van Australië?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Canberra",
+        "Perth",
+        "Melbourne",
+        "Sydney"
+      ],
+      "answer": "Canberra",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q022",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Welke rivier stroomt door Parijs?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De Loire",
+        "De Seine",
+        "De Rijn",
+        "De Rhône"
+      ],
+      "answer": "De Seine",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q023",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "In welk land ligt de stad Porto?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Spanje",
+        "Griekenland",
+        "Italië",
+        "Portugal"
+      ],
+      "answer": "Portugal",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q024",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Wat is de hoogste berg van Afrika?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Mount Kenya",
+        "Kilimanjaro",
+        "Atlasberg",
+        "Tafelberg"
+      ],
+      "answer": "Kilimanjaro",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q025",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Welke zee ligt tussen Europa en Afrika?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De Noordzee",
+        "De Middellandse Zee",
+        "De Oostzee",
+        "De Zwarte Zee"
+      ],
+      "answer": "De Middellandse Zee",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q026",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Wat is de hoofdstad van Canada?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Vancouver",
+        "Ottawa",
+        "Toronto",
+        "Montreal"
+      ],
+      "answer": "Ottawa",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q027",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "In welk land ligt de oude stad Petra?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Marokko",
+        "Turkije",
+        "Egypte",
+        "Jordanië"
+      ],
+      "answer": "Jordanië",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q028",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Welke Nederlandse provincie heeft Leeuwarden als hoofdstad?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Friesland",
+        "Overijssel",
+        "Drenthe",
+        "Groningen"
+      ],
+      "answer": "Friesland",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q029",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Wat is het grootste eiland ter wereld?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Borneo",
+        "Groenland",
+        "Nieuw-Guinea",
+        "Madagaskar"
+      ],
+      "answer": "Groenland",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q030",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Welke taal wordt het meest gesproken in Brazilië?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Spaans",
+        "Frans",
+        "Italiaans",
+        "Portugees"
+      ],
+      "answer": "Portugees",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q031",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Welke stad wordt ook wel de Eeuwige Stad genoemd?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Jeruzalem",
+        "Rome",
+        "Istanbul",
+        "Athene"
+      ],
+      "answer": "Rome",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q032",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Op welk continent ligt de Sahara?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Zuid-Amerika",
+        "Azië",
+        "Europa",
+        "Afrika"
+      ],
+      "answer": "Afrika",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q033",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Wat is de hoofdstad van Japan?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Tokio",
+        "Hiroshima",
+        "Kyoto",
+        "Osaka"
+      ],
+      "answer": "Tokio",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q034",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "Welke rivier loopt door Londen?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De Tyne",
+        "De Severn",
+        "De Mersey",
+        "De Theems"
+      ],
+      "answer": "De Theems",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q035",
+      "type": "multiple_choice",
+      "category": "Aardrijkskunde",
+      "prompt": "In welk land ligt de stad Dubrovnik?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Kroatië",
+        "Bulgarije",
+        "Albanië",
+        "Slovenië"
+      ],
+      "answer": "Kroatië",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q036",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Hoeveel poten heeft een spin?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Tien",
+        "Zes",
+        "Acht",
+        "Twaalf"
+      ],
+      "answer": "Acht",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q037",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Welke planeet staat bekend als de rode planeet?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Mars",
+        "Venus",
+        "Jupiter",
+        "Mercurius"
+      ],
+      "answer": "Mars",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q038",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Welk gas nemen planten op uit de lucht?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Koolstofdioxide",
+        "Zuurstof",
+        "Waterstof",
+        "Helium"
+      ],
+      "answer": "Koolstofdioxide",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q039",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Welk mineraal staat bovenaan de schaal van Mohs?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Graniet",
+        "Kwarts",
+        "IJzer",
+        "Diamant"
+      ],
+      "answer": "Diamant",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q040",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Welk orgaan pompt bloed door het lichaam?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Het hart",
+        "De longen",
+        "De lever",
+        "De maag"
+      ],
+      "answer": "Het hart",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q041",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Hoe heet het proces waarbij waterdamp afkoelt tot druppels?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Verdamping",
+        "Verbranding",
+        "Condensatie",
+        "Bevriezing"
+      ],
+      "answer": "Condensatie",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q042",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Welk deel van een plant neemt meestal water op uit de grond?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De bladeren",
+        "De wortels",
+        "De bloemen",
+        "De vruchten"
+      ],
+      "answer": "De wortels",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q043",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Hoeveel botten heeft een volwassen mens ongeveer?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "306",
+        "106",
+        "406",
+        "206"
+      ],
+      "answer": "206",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q044",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Welk metaal is vloeibaar bij kamertemperatuur?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Koper",
+        "Kwik",
+        "Aluminium",
+        "Zilver"
+      ],
+      "answer": "Kwik",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q045",
+      "type": "multiple_choice",
+      "category": "Wetenschap",
+      "prompt": "Wat is de dichtstbijzijnde ster bij de aarde?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Sirius",
+        "Proxima Centauri",
+        "De zon",
+        "Poolster"
+      ],
+      "answer": "De zon",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q046",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Wat is het grootste zoogdier op aarde?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De giraffe",
+        "De Afrikaanse olifant",
+        "De potvis",
+        "De blauwe vinvis"
+      ],
+      "answer": "De blauwe vinvis",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q047",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Welk dier staat bekend om zijn zwart-witte strepen?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De das",
+        "De stinkdier",
+        "De zebra",
+        "De panda"
+      ],
+      "answer": "De zebra",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q048",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Hoe heet een jonge kikker voordat hij pootjes krijgt?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Een kikkervisje",
+        "Een pul",
+        "Een larvekever",
+        "Een rups"
+      ],
+      "answer": "Een kikkervisje",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q049",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Welke vogel kan achteruit vliegen?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De merel",
+        "De uil",
+        "De kolibrie",
+        "De zwaan"
+      ],
+      "answer": "De kolibrie",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q050",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Wat verzamelen bijen uit bloemen om honing te maken?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Dauwdruppels",
+        "Boomschors",
+        "Stuifmeel alleen",
+        "Nectar"
+      ],
+      "answer": "Nectar",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q051",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Welk dier draagt zijn huis op zijn rug?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De slak",
+        "De mol",
+        "De kikker",
+        "De egel"
+      ],
+      "answer": "De slak",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q052",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Welke boom verliest in de herfst vaak zijn bladeren?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De spar",
+        "De den",
+        "De eik",
+        "De palm"
+      ],
+      "answer": "De eik",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q053",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Welk dier is een buideldier uit Australië?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De panda",
+        "De kangoeroe",
+        "De bizon",
+        "De lama"
+      ],
+      "answer": "De kangoeroe",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q054",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Hoe heet een groep wolven?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Een roedel",
+        "Een school",
+        "Een kudde",
+        "Een zwerm"
+      ],
+      "answer": "Een roedel",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q055",
+      "type": "multiple_choice",
+      "category": "Natuur",
+      "prompt": "Welk dier verandert van kleur om zich te camoufleren?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "De kameleon",
+        "De bever",
+        "De otter",
+        "De eekhoorn"
+      ],
+      "answer": "De kameleon",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q056",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Van welk ingrediënt wordt guacamole vooral gemaakt?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Doperwt",
+        "Komkommer",
+        "Courgette",
+        "Avocado"
+      ],
+      "answer": "Avocado",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q057",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Welke kaas hoort traditioneel in tiramisu?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Feta",
+        "Mascarpone",
+        "Brie",
+        "Gouda"
+      ],
+      "answer": "Mascarpone",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q058",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Waarvan wordt tofu gemaakt?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Rijst",
+        "Sojabonen",
+        "Kikkererwten",
+        "Amandelen"
+      ],
+      "answer": "Sojabonen",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q059",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Welk kruid geeft pesto vaak zijn groene kleur?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Dille",
+        "Munt",
+        "Basilicum",
+        "Peterselie"
+      ],
+      "answer": "Basilicum",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q060",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Welke vrucht is het hoofdingrediënt van klassieke marmelade?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Peer",
+        "Banaan",
+        "Druif",
+        "Sinaasappel"
+      ],
+      "answer": "Sinaasappel",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q061",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Uit welk land komt pizza oorspronkelijk?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Griekenland",
+        "Italië",
+        "Mexico",
+        "Frankrijk"
+      ],
+      "answer": "Italië",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q062",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Wat is het hoofdingrediënt van hummus?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Aardappelen",
+        "Linzen",
+        "Mais",
+        "Kikkererwten"
+      ],
+      "answer": "Kikkererwten",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q063",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Welke specerij wordt gewonnen uit de stamper van een krokus?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Nootmuskaat",
+        "Paprika",
+        "Kaneel",
+        "Saffraan"
+      ],
+      "answer": "Saffraan",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q064",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Welke noot zit meestal in marsepein?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Hazelnoot",
+        "Amandel",
+        "Cashew",
+        "Pinda"
+      ],
+      "answer": "Amandel",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q065",
+      "type": "multiple_choice",
+      "category": "Eten",
+      "prompt": "Welke vrucht droogt tot een rozijn?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Druif",
+        "Kers",
+        "Pruim",
+        "Abrikoos"
+      ],
+      "answer": "Druif",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q066",
+      "type": "multiple_choice",
+      "category": "Film",
+      "prompt": "Hoe heet de cowboypop in Toy Story?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Buzz",
+        "Rex",
+        "Andy",
+        "Woody"
+      ],
+      "answer": "Woody",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q067",
+      "type": "multiple_choice",
+      "category": "Film",
+      "prompt": "Welke kleur heeft de jurk van Dorothy in veel versies van The Wizard of Oz?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Rood en zwart",
+        "Groen en goud",
+        "Paars en geel",
+        "Blauw en wit"
+      ],
+      "answer": "Blauw en wit",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q068",
+      "type": "multiple_choice",
+      "category": "Film",
+      "prompt": "In welke filmreeks komt de school Zweinstein voor?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Narnia",
+        "The Lord of the Rings",
+        "Harry Potter",
+        "Twilight"
+      ],
+      "answer": "Harry Potter",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q069",
+      "type": "multiple_choice",
+      "category": "Film",
+      "prompt": "Hoe heet de sneeuwman in Frozen?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Sven",
+        "Kristoff",
+        "Olaf",
+        "Hans"
+      ],
+      "answer": "Olaf",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q070",
+      "type": "multiple_choice",
+      "category": "Film",
+      "prompt": "Welke acteur speelt Mr. Bean?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Rowan Atkinson",
+        "Ricky Gervais",
+        "Benedict Cumberbatch",
+        "Hugh Laurie"
+      ],
+      "answer": "Rowan Atkinson",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q071",
+      "type": "multiple_choice",
+      "category": "Film",
+      "prompt": "In welke film woont de familie Parr met superkrachten?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Up",
+        "Toy Story",
+        "The Incredibles",
+        "Cars"
+      ],
+      "answer": "The Incredibles",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q072",
+      "type": "multiple_choice",
+      "category": "Muziek",
+      "prompt": "Welke instrument heeft meestal 88 toetsen?",
+      "instruction": "Kies het juiste antwoord",
+      "image": null,
+      "choices": [
+        "Een viool",
+        "Een piano",
+        "Een trompet",
+        "Een gitaar"
+      ],
+      "answer": "Een piano",
+      "points": 1000,
+      "time_limit": 45
+    },
+    {
+      "id": "q073",
       "type": "estimate",
+      "category": "Schatten",
       "prompt": "Hoeveel rendieren staan er in het bekende liedje bij de slee van de Kerstman, Rudolph meegerekend?",
-      "instruction": "Vul een aantal in",
+      "instruction": "Schat het antwoord",
       "image": null,
       "answer": 9,
-      "points": 10,
-      "tolerance": 10,
-      "time_limit": 30
+      "points": 1000,
+      "tolerance": 2,
+      "time_limit": 45
+    },
+    {
+      "id": "q074",
+      "type": "estimate",
+      "category": "Schatten",
+      "prompt": "Hoeveel vakjes heeft een standaard schaakbord?",
+      "instruction": "Schat het antwoord",
+      "image": null,
+      "answer": 64,
+      "points": 1000,
+      "tolerance": 4,
+      "time_limit": 45
+    },
+    {
+      "id": "q075",
+      "type": "estimate",
+      "category": "Schatten",
+      "prompt": "Hoeveel minuten zitten er in een dag?",
+      "instruction": "Schat het antwoord",
+      "image": null,
+      "answer": 1440,
+      "points": 1000,
+      "tolerance": 60,
+      "time_limit": 45
+    },
+    {
+      "id": "q076",
+      "type": "estimate",
+      "category": "Schatten",
+      "prompt": "Hoeveel provincies heeft Nederland?",
+      "instruction": "Schat het antwoord",
+      "image": null,
+      "answer": 12,
+      "points": 1000,
+      "tolerance": 1,
+      "time_limit": 45
+    },
+    {
+      "id": "q077",
+      "type": "estimate",
+      "category": "Schatten",
+      "prompt": "Hoeveel zijden heeft een dobbelsteen?",
+      "instruction": "Schat het antwoord",
+      "image": null,
+      "answer": 6,
+      "points": 1000,
+      "tolerance": 1,
+      "time_limit": 45
+    },
+    {
+      "id": "q078",
+      "type": "estimate",
+      "category": "Schatten",
+      "prompt": "Hoeveel toetsen heeft een standaard piano?",
+      "instruction": "Schat het antwoord",
+      "image": null,
+      "answer": 88,
+      "points": 1000,
+      "tolerance": 4,
+      "time_limit": 45
+    },
+    {
+      "id": "q079",
+      "type": "estimate",
+      "category": "Schatten",
+      "prompt": "Hoeveel letters heeft het Nederlandse alfabet?",
+      "instruction": "Schat het antwoord",
+      "image": null,
+      "answer": 26,
+      "points": 1000,
+      "tolerance": 1,
+      "time_limit": 45
+    },
+    {
+      "id": "q080",
+      "type": "estimate",
+      "category": "Schatten",
+      "prompt": "Hoeveel kilometer is een marathon ongeveer?",
+      "instruction": "Schat het antwoord",
+      "image": null,
+      "answer": 42.195,
+      "points": 1000,
+      "tolerance": 2,
+      "time_limit": 45
     }
   ]
 }

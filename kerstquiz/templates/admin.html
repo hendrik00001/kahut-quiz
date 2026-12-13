@@ -1,15 +1,175 @@
 <!doctype html>
-<html lang="nl"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
-<title>Quizmaster – {{ title }}</title><link rel="stylesheet" href="/static/style.css">
-<main><h1>🎄 Quizmaster: {{ title }}</h1><section id="login"><label>Quizmaster-pincode <input id="pin" type="password"></label><button onclick="login()">Inloggen</button></section>
-<section id="controls" hidden><p><a class="button" href="/screen" target="_blank">Open tv scherm</a></p><div class="row"><button id="status-button" class="status-button" type="button" disabled>Quiz niet gestart</button><button id="start-button" onclick="startQuiz()">Quiz starten</button><button id="next-button" onclick="nextQuestion()" hidden disabled>Volgende vraag</button><button id="pause-button" onclick="togglePause()" hidden>Pauzeren</button><button id="finish-button" onclick="finishQuiz()" hidden>Quiz beëindigen</button></div><p id="now"></p><h2>Tussenstand</h2><ol id="scores"></ol></section></main>
+<html lang="nl">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <title>Quizmaster – {{ title }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <p><a href="/">← Startscherm</a></p>
+    <h1>🎄 Quizmaster: {{ title }}</h1>
+    <section id="login">
+      <label for="pin">Quizmaster-pincode</label>
+      <input id="pin" type="password" autocomplete="current-password">
+      <button type="button" onclick="login()">Inloggen</button>
+      <p id="login-feedback" class="feedback error" role="alert"></p>
+    </section>
+    <section id="controls" hidden>
+      <p><a class="button" href="/screen" target="_blank">Open tv scherm</a></p>
+      <div class="row">
+        <button id="status-button" class="status-button" type="button" disabled>Quiz niet gestart</button>
+        <button id="start-button" type="button" onclick="startQuiz()">Quiz starten</button>
+        <button id="next-button" type="button" onclick="nextQuestion()" hidden disabled>Volgende vraag</button>
+        <button id="pause-button" type="button" onclick="togglePause()" hidden>Pauzeren</button>
+        <button id="finish-button" type="button" onclick="finishQuiz()" hidden>Quiz beëindigen</button>
+        <button id="new-game-button" type="button" onclick="newGame()" hidden>Nieuw spel starten</button>
+      </div>
+      <p id="admin-feedback" class="feedback" role="status" aria-live="polite"></p>
+      <p id="now"></p>
+      <h2>Tussenstand</h2>
+      <ol id="scores"></ol>
+    </section>
+  </main>
 <script>
-async function post(path,data={}){return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})}
-async function login(){const r=await post('/api/admin/login',{pin:document.querySelector('#pin').value});if(!r.ok){alert('Pincode klopt niet');return}document.querySelector('#login').hidden=true;document.querySelector('#controls').hidden=false;refresh()}
-async function startQuiz(){const r=await post('/api/admin/start');if(!r.ok){const d=await r.json();alert(d.error);return}refresh()}
-async function nextQuestion(){const r=await post('/api/admin/next');if(!r.ok){const d=await r.json();alert(d.error);return}refresh()}
-async function togglePause(){const r=await post('/api/admin/pause');if(!r.ok){const d=await r.json();alert(d.error);return}refresh()}
-async function finishQuiz(){const r=await post('/api/admin/finish');if(!r.ok){const d=await r.json();alert(d.error);return}refresh()}
-async function refresh(){const r=await fetch('/api/admin/status');if(!r.ok)return;const d=await r.json();const start=document.querySelector('#start-button'),next=document.querySelector('#next-button'),pause=document.querySelector('#pause-button'),finish=document.querySelector('#finish-button');start.hidden=d.phase!=='lobby';next.hidden=d.phase==='lobby'||d.phase==='finished';next.disabled=d.phase!=='reveal';pause.hidden=!['answering','paused'].includes(d.phase);pause.textContent=d.phase==='paused'?'Hervatten':'Pauzeren';finish.hidden=d.phase==='lobby'||d.phase==='finished';let statusText='Quiz niet gestart';if(d.phase==='answering')statusText=`Quiz gestart · vraag ${d.index+1} van ${d.total} · ${d.seconds_remaining} seconden`;else if(d.phase==='paused')statusText=`Quiz gepauzeerd · vraag ${d.index+1} van ${d.total}`;else if(d.phase==='reveal')statusText=`Uitslag van vraag ${d.index+1} van ${d.total}`;else if(d.phase==='finished')statusText='Quiz beëindigd';document.querySelector('#status-button').textContent=statusText;document.querySelector('#now').textContent=d.phase==='reveal'?'Uitslag staat op het tv-scherm. Klik op Volgende vraag als je klaar bent.':d.phase==='finished'?'De eindstand staat op het tv-scherm.':d.question?`${d.question.prompt}`:'';const scores=document.querySelector('#scores');scores.replaceChildren();d.leaderboard.forEach(p=>{const item=document.createElement('li'),image=document.createElement('img'),label=document.createElement('span');image.className='avatar-mini';image.src=`/static/avatars/${p.avatar}.svg`;image.alt='';label.textContent=`${p.name}: ${p.score}`;item.append(image,label);scores.append(item)})}
-setInterval(refresh,2000);
-</script></html>
+async function post(path, data = {}) {
+  return fetch(path, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data)
+  });
+}
+
+function showError(message) {
+  const box = document.querySelector('#admin-feedback');
+  box.textContent = message;
+  box.className = 'feedback error';
+}
+
+function showDashboard() {
+  document.querySelector('#login').hidden = true;
+  document.querySelector('#controls').hidden = false;
+}
+
+async function login() {
+  try {
+    const response = await post('/api/admin/login', {
+      pin: document.querySelector('#pin').value
+    });
+    if (!response.ok) {
+      document.querySelector('#login-feedback').textContent =
+        'Pincode klopt niet. Probeer het opnieuw.';
+      return;
+    }
+    showDashboard();
+    refresh();
+  } catch (error) {
+    document.querySelector('#login-feedback').textContent =
+      'Geen verbinding met de quizserver.';
+  }
+}
+
+async function runAction(path) {
+  try {
+    const response = await post(path);
+    const data = await response.json();
+    if (!response.ok) {
+      showError(data.error || 'Actie is niet uitgevoerd.');
+      return;
+    }
+    const box = document.querySelector('#admin-feedback');
+    box.textContent = '';
+    box.className = 'feedback';
+    refresh();
+  } catch (error) {
+    showError('Geen verbinding met de quizserver. Probeer opnieuw.');
+  }
+}
+
+function startQuiz() { runAction('/api/admin/start'); }
+function nextQuestion() { runAction('/api/admin/next'); }
+function togglePause() { runAction('/api/admin/pause'); }
+function finishQuiz() { runAction('/api/admin/finish'); }
+function newGame() { runAction('/api/admin/new-game'); }
+
+function renderStatus(data) {
+  const start = document.querySelector('#start-button');
+  const next = document.querySelector('#next-button');
+  const pause = document.querySelector('#pause-button');
+  const finish = document.querySelector('#finish-button');
+  const newGameButton = document.querySelector('#new-game-button');
+  start.hidden = data.phase !== 'lobby';
+  next.hidden = data.phase === 'lobby' || data.phase === 'finished';
+  next.disabled = data.phase !== 'reveal';
+  pause.hidden = !['answering', 'paused'].includes(data.phase);
+  pause.textContent = data.phase === 'paused' ? 'Hervatten' : 'Pauzeren';
+  finish.hidden = data.phase === 'lobby' || data.phase === 'finished';
+  newGameButton.hidden = data.phase !== 'finished';
+
+  let statusText = 'Quiz niet gestart';
+  if (data.phase === 'answering') {
+    statusText = `Quiz gestart · vraag ${data.index + 1} van ${data.total} · ` +
+      `${data.seconds_remaining} seconden`;
+  } else if (data.phase === 'paused') {
+    statusText = `Quiz gepauzeerd · vraag ${data.index + 1} van ${data.total}`;
+  } else if (data.phase === 'reveal') {
+    statusText = `Uitslag van vraag ${data.index + 1} van ${data.total}`;
+  } else if (data.phase === 'finished') {
+    statusText = 'Quiz beëindigd';
+  }
+  document.querySelector('#status-button').textContent = statusText;
+
+  const now = document.querySelector('#now');
+  if (data.phase === 'reveal') {
+    now.textContent = 'Uitslag staat op het tv-scherm. Klik op Volgende vraag als je klaar bent.';
+  } else if (data.phase === 'finished') {
+    now.textContent = 'De eindstand staat op het tv-scherm. Je kunt een nieuw spel klaarzetten.';
+  } else {
+    now.textContent = data.question ? data.question.prompt : '';
+  }
+
+  const scores = document.querySelector('#scores');
+  scores.replaceChildren();
+  data.leaderboard.forEach(player => {
+    const item = document.createElement('li');
+    const image = document.createElement('img');
+    const label = document.createElement('span');
+    image.className = 'avatar-mini';
+    image.src = `/static/avatars/${player.avatar}.svg`;
+    image.alt = '';
+    label.textContent = `${player.name}: ${player.score}`;
+    item.append(image, label);
+    scores.append(item);
+  });
+}
+
+async function refresh() {
+  try {
+    const response = await fetch('/api/admin/status');
+    if (!response.ok) return;
+    renderStatus(await response.json());
+  } catch (error) {
+    if (!document.querySelector('#controls').hidden) {
+      showError('Verbinding met de quizserver verbroken.');
+    }
+  }
+}
+
+async function restoreLogin() {
+  try {
+    const response = await fetch('/api/admin/status');
+    if (response.ok) {
+      showDashboard();
+      renderStatus(await response.json());
+    }
+  } catch (error) {
+    // Login blijft beschikbaar; de gebruiker kan opnieuw proberen.
+  }
+}
+
+restoreLogin();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
