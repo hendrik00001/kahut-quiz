@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="nl"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
+<title>Quizbeheer</title><link rel="stylesheet" href="/static/style.css">
+<main><h1>🎄 Beheer: {{ title }}</h1><section id="login"><label>Beheerderspincode <input id="pin" type="password"></label><button onclick="login()">Inloggen</button></section>
+<section id="controls" hidden><div class="row"><button onclick="startQuiz()">Quiz starten</button><button onclick="nextQuestion()">Volgende vraag</button></div><p id="now"></p><img id="qr" alt="QR-code om mee te doen"><p id="url"></p><h2>Tussenstand</h2><ol id="scores"></ol><p>Beheerder-pincode staat in config/settings.json. Pas die aan voor gebruik.</p></section></main>
+<script>
+async function post(path,data={}){return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})}
+async function login(){const r=await post('/api/admin/login',{pin:document.querySelector('#pin').value});if(!r.ok){alert('Pincode klopt niet');return}document.querySelector('#login').hidden=true;document.querySelector('#controls').hidden=false;const q=await (await fetch('/api/admin/qr')).json();document.querySelector('#qr').src=q.data;document.querySelector('#url').textContent=q.url;refresh()}
+async function startQuiz(){await post('/api/admin/start');refresh()}
+async function nextQuestion(){await post('/api/admin/next');refresh()}
+async function refresh(){const r=await fetch('/api/admin/status');if(!r.ok)return;const d=await r.json();document.querySelector('#now').textContent=d.finished?'Quiz afgelopen!':d.question?`Vraag ${d.index+1} van ${d.total}: ${d.question.prompt}`:'Klaar om te starten';document.querySelector('#scores').innerHTML=d.leaderboard.map(p=>`<li>${p.name}: ${p.score}</li>`).join('')}
+setInterval(refresh,2000);
+</script></html>

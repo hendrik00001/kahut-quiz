@@ -1,0 +1,23 @@
+{
+  "title": "Familie Kerstquiz",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "Welke kleur heeft de neus van Rudolph?",
+      "image": null,
+      "choices": ["Blauw", "Rood", "Groen", "Goud"],
+      "answer": "Rood",
+      "points": 1000
+    },
+    {
+      "id": "q2",
+      "type": "estimate",
+      "prompt": "Hoeveel rendieren staan er in het bekende liedje bij de slee van de Kerstman, Rudolph meegerekend?",
+      "image": null,
+      "answer": 9,
+      "points": 1000,
+      "tolerance": 10
+    }
+  ]
+}

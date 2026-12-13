@@ -1,0 +1,49 @@
+KERSTQUIZ GEBRUIKEN EN TESTEN
+
+1. Start de server met `python main.py`.
+2. Open op de laptop http://127.0.0.1:8000/admin.
+3. Log in met de pincode uit config/settings.json.
+4. Scan de getoonde QR-code met een telefoon of tablet op hetzelfde wifi-netwerk.
+5. Vul een naam in. De beheerder ziet de deelnemers en kan de quiz starten.
+6. Gebruik "Volgende vraag" om door te gaan. Antwoorden en scores verschijnen vanzelf.
+7. Na de laatste vraag verschijnt de eindstand; de eerste drie staan bovenaan.
+
+VRAGEN AANPASSEN
+Pas data/quiz.json aan. Elke vraag heeft een unieke id en type. Gebruik
+multiple_choice met choices/answer of estimate met een numeriek answer/tolerance.
+Afbeeldingen komen later in kerstquiz/static/images en de bestandsnaam staat bij image.
+
+DEBUGGEN IN VISUAL STUDIO CODE
+Kies links Run and Debug > create a launch.json > Python Debugger > Python File.
+Open main.py, klik links naast een regelnummer om een rood stop punt te zetten.
+Druk op F5; gebruik Continue, Step Over en Step Into in de debuggerbalk.
+
+GIT: LOKALE VERSIES
+Open de terminal in de projectmap en voer één keer uit:
+  git init
+  git add .
+  git commit -m "Eerste werkende kerstquiz"
+
+Na wijzigingen:
+  git status
+  git add .
+  git commit -m "Beschrijf de wijziging"
+
+Versies bekijken: `git log --oneline`.
+Terug naar een oude versie zonder wijzigingen te verliezen: gebruik VS Code Source
+Control om een commit te bekijken. Vraag hulp voordat je `git reset --hard` gebruikt.
+
+GITHUB: BACK-UP DELEN
+Maak op github.com, ingelogd als hendrik00001, een nieuwe lege repository, bijvoorbeeld
+familie-kerstquiz. Voeg geen README of andere bestanden toe bij het aanmaken.
+GitHub toont daarna een HTTPS- of SSH-adres. In de projectterminal:
+  git branch -M main
+  git remote add origin https://github.com/hendrik00001/familie-kerstquiz.git
+  git push -u origin main
+
+Bij SSH: maak lokaal een SSH-sleutel met `ssh-keygen -t ed25519 -C "GitHub account"`,
+voeg de inhoud van `~/.ssh/id_ed25519.pub` toe in GitHub Settings > SSH and GPG keys,
+en gebruik als remote `git@github.com:hendrik00001/familie-kerstquiz.git`.
+Deel nooit de private sleutel (`id_ed25519`) of geheimen. De publieke sleutel eindigt
+op `.pub`. De quiz-pincode is momenteel voorbeeldconfiguratie; wijzig deze voordat je
+de repo deelt. Gebruik bij voorkeur een private GitHub-repository.

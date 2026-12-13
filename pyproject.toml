@@ -1,0 +1,13 @@
+[project]
+name = "kerstquiz"
+version = "0.1.0"
+description = "Lokale kerstquiz voor familie"
+requires-python = ">=3.11"
+dependencies = ["Flask>=3.0,<4", "qrcode[pil]>=7.4,<9"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

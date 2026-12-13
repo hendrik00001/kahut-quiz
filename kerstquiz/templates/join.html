@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="nl"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
+<title>Meedoen</title><link rel="stylesheet" href="/static/style.css">
+<main><h1>🎅 Doe mee!</h1><section id="signup"><input id="name" maxlength="24" placeholder="Jouw naam"><button onclick="join()">Aanmelden</button></section>
+<section id="game" hidden><h2 id="prompt"></h2><img id="question-image" hidden alt="Afbeelding bij de vraag"><div id="answers"></div><p id="status"></p><h3>Tussenstand</h3><ol id="scores"></ol></section></main>
+<script>
+async function join(){const r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.querySelector('#name').value})});const d=await r.json();if(!r.ok){alert(d.error);return}document.querySelector('#signup').hidden=true;document.querySelector('#game').hidden=false;refresh()}
+async function send(answer){const r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer})});const d=await r.json();document.querySelector('#status').textContent=r.ok?`Antwoord ontvangen: ${d.points} punten`:(d.error||'Fout');refresh()}
+async function refresh(){const d=await (await fetch('/api/state')).json();document.querySelector('#prompt').textContent=d.question?d.question.prompt:(d.finished?'🏆 De quiz is afgelopen!':'Wacht tot de beheerder start');const image=document.querySelector('#question-image');image.hidden=!d.question?.image;if(d.question?.image)image.src='/static/images/'+d.question.image;const area=document.querySelector('#answers');area.innerHTML='';if(d.question){if(d.question.type==='multiple_choice'){d.question.choices.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>send(c);area.append(b)})}else{area.innerHTML='<input id="guess" type="number" placeholder="Jouw schatting"><button onclick="send(document.querySelector(\'#guess\').value)">Verstuur</button>'}}document.querySelector('#scores').innerHTML=d.leaderboard.map(p=>`<li>${p.name}: ${p.score}</li>`).join('')}
+setInterval(()=>{if(!document.querySelector('#game').hidden)refresh()},2000);
+</script></html>

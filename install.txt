@@ -1,0 +1,26 @@
+KERSTQUIZ INSTALLEREN (macOS en Windows)
+
+Benodigd:
+- Python 3.11 of nieuwer: https://www.python.org/downloads/
+- Visual Studio Code: https://code.visualstudio.com/
+- In VS Code: extensie "Python" van Microsoft
+- Git: op macOS via Xcode Command Line Tools; op Windows via https://git-scm.com/download/win
+
+1. Open deze projectmap in VS Code.
+2. Open Terminal > New Terminal.
+3. Maak een virtuele omgeving:
+   macOS:   python3 -m venv .venv
+   Windows: py -m venv .venv
+4. Activeer deze:
+   macOS:   source .venv/bin/activate
+   Windows PowerShell: .venv\Scripts\Activate.ps1
+5. Installeer de benodigdheden:
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+6. Zet een eigen beheerderspincode in config/settings.json.
+7. Start met: python main.py
+
+De server meldt het adres en schrijft logs/kerstquiz.log. Laptop en deelnemers moeten
+op hetzelfde vertrouwde wifi-netwerk zitten. Sta Python toe in de firewall als het
+besturingssysteem daarom vraagt. Gebruik de ingebouwde server alleen voor dit lokale,
+vertrouwde quiznetwerk.
