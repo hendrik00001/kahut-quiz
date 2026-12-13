@@ -186,7 +186,7 @@ function render(state){
     });
   }
   const mediaSignature=[q.id,q.image,q.video,q.audio,q.music_url,q.music_credit].join('|');
-  if(main.dataset.mediaSignature!==mediaSignature){main.dataset.mediaSignature=[q.id,q.image,q.video,q.audio,q.music_url].join('|');showMedia(q)}
+  if(main.dataset.mediaSignature!==mediaSignature){main.dataset.mediaSignature=mediaSignature;showMedia(q)}
   const musicCredit=document.querySelector('#music-credit');
   musicCredit.hidden=state.phase!=='reveal'||!q.music_credit;
   if(!musicCredit.hidden){
