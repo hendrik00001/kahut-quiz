@@ -110,6 +110,18 @@ def register_admin_routes(app: Flask, state: QuizState) -> None:
         LOGGER.info("Quiz beëindigd door quizmaster")
         return jsonify(ok=True)
 
+    @app.delete("/api/admin/players/<player_id>")
+    def remove_player(player_id: str):
+        if not require_admin():
+            return jsonify(error="Log eerst in als quizmaster."), 401
+        with state.lock:
+            player = state.players.pop(player_id, None)
+            if player is None:
+                return jsonify(error="Deze deelnemer staat niet meer in het spel."), 404
+            state.maybe_reveal()
+        LOGGER.info("Deelnemer verwijderd uit de quiz")
+        return jsonify(ok=True, name=player["name"])
+
     @app.get("/api/admin/status")
     def admin_status():
         if not require_admin():
@@ -117,6 +129,7 @@ def register_admin_routes(app: Flask, state: QuizState) -> None:
         state.maybe_reveal()
         question = state.public_question()
         phase = current_phase(state)
+        active_player_objects = {id(player) for player in state.active_players()}
         return jsonify(
             question=question,
             phase=current_phase(state),
@@ -128,6 +141,16 @@ def register_admin_routes(app: Flask, state: QuizState) -> None:
             ),
             player_count=len(state.active_players()),
             leaderboard=state.leaderboard(),
+            players=[
+                {
+                    "id": player_id,
+                    "name": player["name"],
+                    "avatar": player["avatar"],
+                    "score": player["score"],
+                    "connected": id(player) in active_player_objects,
+                }
+                for player_id, player in state.players.items()
+            ],
             finished=(
                 state.started and state.question_index >= len(state.quiz["questions"])
             ),

@@ -46,6 +46,36 @@ def score_answer(question: dict, raw_answer: object, speed: float) -> ScoredAnsw
 
     expected = question["answer"]
     question_type = question["type"]
+    if question_type == "map_guess":
+        if not isinstance(raw_answer, dict):
+            raise ValueError("Tik een plek op de kaart aan.")
+        try:
+            latitude = float(raw_answer["latitude"])
+            longitude = float(raw_answer["longitude"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError("Tik een geldige plek op de kaart aan.") from error
+        if (
+            not math.isfinite(latitude)
+            or not math.isfinite(longitude)
+            or not -90 <= latitude <= 90
+            or not -180 <= longitude <= 180
+        ):
+            raise ValueError("Tik een geldige plek op de kaart aan.")
+        difference = distance_km(
+            {"latitude": latitude, "longitude": longitude}, question["target"]
+        )
+        points = location_points(
+            difference,
+            float(question.get("maximum_distance_km", 10000)),
+            speed,
+        )
+        return ScoredAnswer(
+            value=f"{latitude:.4f},{longitude:.4f}",
+            correct=difference <= float(question.get("correct_radius_km", 25)),
+            points=points,
+            difference=difference,
+        )
+
     if question_type == "location":
         selected_label = str(raw_answer).strip()
         choices = {choice["label"]: choice for choice in question["choices"]}

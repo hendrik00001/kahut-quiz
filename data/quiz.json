@@ -1650,6 +1650,25 @@
       "answer": "Rio de Janeiro",
       "maximum_distance_km": 5000,
       "time_limit": 45
+    },
+    {
+      "id": "q093",
+      "type": "map_guess",
+      "category": "Wereldkaart",
+      "prompt": "Waar staat dit beeld?",
+      "instruction": "Tik op de kaart waar jij denkt dat het staat",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Statue_of_Liberty-New_York_City.jpg/1280px-Statue_of_Liberty-New_York_City.jpg",
+      "image_credit": "Elijah Lubetkin · CC0",
+      "image_link": "https://commons.wikimedia.org/wiki/File:Statue_of_Liberty-New_York_City.jpg",
+      "map_region": "north_america",
+      "target": {
+        "latitude": 40.6892,
+        "longitude": -74.0445
+      },
+      "answer": "New York, Verenigde Staten",
+      "maximum_distance_km": 6000,
+      "correct_radius_km": 25,
+      "time_limit": 60
     }
   ]
 }

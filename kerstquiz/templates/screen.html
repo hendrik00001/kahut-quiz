@@ -9,7 +9,9 @@
 <body class="tv-body">
   <main class="tv" id="tv">
     <img id="intro-scene" class="tv-intro-scene" src="/static/images/winterheuvel.svg" alt="Sneeuwheuvel met een verlicht huis en kerstbomen">
-    <button id="intro-music-button" class="intro-music-button" type="button" onclick="toggleIntroMusic()">▶ Speel vrolijk kerstintro</button>
+    <div id="intro-player-wrap" class="tv-intro-player" hidden><div id="youtube-player"></div></div>
+    <button id="intro-music-button" class="intro-music-button" type="button" onclick="toggleIntroMusic()">▶ Speel willekeurige kerstmuziek</button>
+    <p id="intro-music-note" class="media-note" role="status" hidden></p>
     <h1 id="title">{{ title }}</h1>
     <p id="round" class="tv-round"></p>
     <p id="instruction" class="tv-instruction"></p>
@@ -26,6 +28,7 @@
     </section>
     <div id="choices" class="tv-choices"></div>
     <img id="image" class="tv-media" alt="Afbeelding bij de vraag" hidden>
+    <p id="image-credit" class="small-note" hidden></p>
     <video id="video" class="tv-media" controls playsinline hidden></video>
     <audio id="audio" controls hidden></audio>
     <p id="music-credit" class="music-credit" hidden></p>
@@ -36,41 +39,61 @@
     <ol id="podium" class="podium" hidden></ol>
   </main>
 <script>
-let introContext=null,introTimer=null,introNodes=[],audioUnlocked=false;
-function playIntroPhrase(){
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass)return;
-  introContext=introContext||new AudioContextClass();
-  introContext.resume();
-  const notes=[659.25,783.99,987.77,783.99,880,1046.5,987.77,783.99,659.25,587.33,659.25,783.99];
-  const start=introContext.currentTime+.04;
-  notes.forEach((frequency,index)=>{
-    const oscillator=introContext.createOscillator(),gain=introContext.createGain();
-    const noteStart=start+index*.22;
-    oscillator.type='triangle';oscillator.frequency.value=frequency;
-    gain.gain.setValueAtTime(.0001,noteStart);gain.gain.exponentialRampToValueAtTime(.075,noteStart+.025);gain.gain.exponentialRampToValueAtTime(.0001,noteStart+.2);
-    oscillator.connect(gain);gain.connect(introContext.destination);oscillator.start(noteStart);oscillator.stop(noteStart+.21);introNodes.push(oscillator);
-    oscillator.onended=()=>{introNodes=introNodes.filter(activeNode=>activeNode!==oscillator)};
-  });
+const CHRISTMAS_VIDEO_ID='lx79NjzOdz8';
+let youtubePlayer=null,introEnabled=false,randomStartPending=false,previousPhase='';
+function updateIntroButton(){
+  document.querySelector('#intro-music-button').textContent=introEnabled?'⏸ Stop kerstmuziek':'▶ Speel willekeurige kerstmuziek';
 }
-function stopIntroMusic(){
-  if(introTimer){clearInterval(introTimer);introTimer=null}
-  introNodes.forEach(node=>{try{node.stop()}catch(error){}});introNodes=[];
-  const button=document.querySelector('#intro-music-button');button.textContent='▶ Speel vrolijk kerstintro';
+function startRandomSegment(){
+  if(!youtubePlayer||!youtubePlayer.getDuration)return;
+  const duration=youtubePlayer.getDuration();
+  if(!duration){randomStartPending=true;youtubePlayer.mute();youtubePlayer.playVideo();return}
+  randomStartPending=false;
+  const maxStart=Math.max(1,Math.floor(duration-90));
+  youtubePlayer.mute();
+  youtubePlayer.seekTo(Math.floor(Math.random()*maxStart),true);
+  youtubePlayer.setVolume(45);
+  youtubePlayer.unMute();
+  youtubePlayer.playVideo();
 }
 function toggleIntroMusic(){
-  audioUnlocked=true;
-  const button=document.querySelector('#intro-music-button');
-  if(introTimer){stopIntroMusic();return}
-  playIntroPhrase();introTimer=setInterval(playIntroPhrase,3000);button.textContent='⏸ Stop intro';
+  const note=document.querySelector('#intro-music-note');
+  note.hidden=true;
+  if(!youtubePlayer){note.hidden=false;note.textContent='YouTube wordt nog geladen. Tik zo nog een keer.';return}
+  if(introEnabled){introEnabled=false;youtubePlayer.pauseVideo();updateIntroButton();return}
+  introEnabled=true;updateIntroButton();startRandomSegment();
 }
+window.onYouTubeIframeAPIReady=function(){
+  youtubePlayer=new YT.Player('youtube-player',{
+    videoId:CHRISTMAS_VIDEO_ID,
+    playerVars:{playsinline:1,controls:1,rel:0,enablejsapi:1},
+    events:{
+      onReady:()=>document.querySelector('#intro-music-note').hidden=true,
+      onStateChange:event=>{
+        if(event.data===YT.PlayerState.PLAYING&&randomStartPending)startRandomSegment();
+      },
+      onAutoplayBlocked:()=>{
+        introEnabled=false;updateIntroButton();
+        const note=document.querySelector('#intro-music-note');note.hidden=false;
+        note.textContent='Tik nogmaals op afspelen om de muziek te starten.';
+      },
+      onError:()=>{
+        const note=document.querySelector('#intro-music-note');note.hidden=false;
+        note.textContent='YouTube kan deze video nu niet afspelen.';
+      }
+    }
+  });
+};
+const youtubeApi=document.createElement('script');youtubeApi.src='https://www.youtube.com/iframe_api';document.head.append(youtubeApi);
 function showMedia(question){
   const image=document.querySelector('#image');
   const video=document.querySelector('#video');
   const audio=document.querySelector('#audio');
   const credit=document.querySelector('#music-credit');
+  const imageCredit=document.querySelector('#image-credit');
   const mediaNote=document.querySelector('#media-note');
-  image.hidden=!question.image;
+  const imageSource=question.image_url||(question.image?'/static/images/'+question.image:'');
+  image.hidden=!imageSource;
   video.hidden=!question.video;
   audio.hidden=!(question.audio||question.music_url);
   credit.hidden=!question.music_credit;
@@ -86,7 +109,13 @@ function showMedia(question){
     mediaNote.hidden=false;
     mediaNote.textContent='Muziekpreview nu niet beschikbaar. De quizvraag blijft gewoon speelbaar.';
   }
-  if(question.image)image.src='/static/images/'+question.image;
+  if(imageSource){image.src=imageSource;image.onerror=()=>{mediaNote.hidden=false;mediaNote.textContent='De vraagafbeelding kon niet laden.'}}
+  imageCredit.hidden=!question.image_credit;
+  imageCredit.replaceChildren();
+  if(question.image_credit){
+    if(question.image_link){const link=document.createElement('a');link.href=question.image_link;link.target='_blank';link.rel='noopener';link.textContent=`Afbeelding: ${question.image_credit}`;imageCredit.append(link)}
+    else imageCredit.textContent=`Afbeelding: ${question.image_credit}`;
+  }
   if(question.video){video.src='/static/videos/'+question.video;video.load()}
   if(question.audio||question.music_url){
     audio.src=question.music_url||('/static/audio/'+question.audio);audio.load();
@@ -119,8 +148,12 @@ function render(state){
   const introScene=document.querySelector('#intro-scene');
   const introButton=document.querySelector('#intro-music-button');
   introScene.hidden=state.phase!=='lobby';
+  const introPlayer=document.querySelector('#intro-player-wrap');
+  introPlayer.hidden=state.phase!=='lobby';
   introButton.hidden=state.phase!=='lobby';
-  if(state.phase!=='lobby'&&introTimer)stopIntroMusic();
+  if(state.phase!=='lobby'&&youtubePlayer&&youtubePlayer.pauseVideo)youtubePlayer.pauseVideo();
+  if(previousPhase==='finished'&&state.phase==='lobby'&&introEnabled)startRandomSegment();
+  previousPhase=state.phase;
   joinPanel.hidden=state.phase==='finished';
   joinPanel.classList.toggle('compact',state.phase!=='lobby'&&state.phase!=='finished');
   lobbyRoster.hidden=state.phase!=='lobby';
@@ -146,6 +179,7 @@ function render(state){
     document.querySelector('#video').hidden=true;
     document.querySelector('#audio').hidden=true;
     document.querySelector('#music-credit').hidden=true;
+    document.querySelector('#image-credit').hidden=true;
     document.querySelector('#media-note').hidden=true;
     main.dataset.mediaSignature='';
   }
@@ -185,7 +219,7 @@ function render(state){
       choices.append(item);
     });
   }
-  const mediaSignature=[q.id,q.image,q.video,q.audio,q.music_url,q.music_credit].join('|');
+  const mediaSignature=[q.id,q.image,q.image_url,q.image_credit,q.video,q.audio,q.music_url,q.music_credit].join('|');
   if(main.dataset.mediaSignature!==mediaSignature){main.dataset.mediaSignature=mediaSignature;showMedia(q)}
   const musicCredit=document.querySelector('#music-credit');
   musicCredit.hidden=state.phase!=='reveal'||!q.music_credit;
@@ -207,8 +241,8 @@ function render(state){
     countdown.classList.remove('urgent');
     countdown.classList.add('paused');
   }else if(state.phase==='reveal'&&newStage){
-    const estimate=q.type==='estimate',location=q.type==='location';
-    round.textContent=estimate||location?'🏅 Wie zat het dichtst bij? 🏅':'🎉 Antwoorden binnen — uitslag 🎉';
+    const estimate=q.type==='estimate',location=q.type==='location',mapGuess=q.type==='map_guess';
+    round.textContent=estimate||location||mapGuess?'🏅 Wie zat het dichtst bij? 🏅':'🎉 Antwoorden binnen — uitslag 🎉';
     countdown.textContent='';
     instruction.textContent='';
     correctAnswer.hidden=false;
@@ -216,9 +250,9 @@ function render(state){
     answerProgress.hidden=false;
     answerProgress.textContent=`${state.answers_received} van ${state.player_count} antwoorden ontvangen`;
     results.hidden=false;
-    voteCounts.hidden=estimate;
+    voteCounts.hidden=estimate||mapGuess;
     voteCounts.replaceChildren();
-    if(!estimate){
+    if(!estimate&&!mapGuess){
       Object.entries(state.option_counts).forEach(([choice,count])=>{
         const item=document.createElement('span');
         item.className=choice===state.correct_answer?'vote-count correct-vote':'vote-count';
@@ -226,7 +260,7 @@ function render(state){
         voteCounts.append(item);
       });
     }
-    const closestDifference=(estimate||location)?state.results.find(result=>result.answered)?.difference:null;
+    const closestDifference=(estimate||location||mapGuess)?state.results.find(result=>result.answered)?.difference:null;
     state.results.forEach((result,index)=>{
       const item=document.createElement('li'),image=document.createElement('img'),label=document.createElement('span');
       let outcome;
@@ -238,8 +272,11 @@ function render(state){
       }else if(location){
         const distance=result.difference===0?'precies goed':`${Math.round(result.difference)} km ernaast`;
         outcome=`${result.answer} — ${distance} — +${result.points} punten (totaal ${result.total_score})`;
+      }else if(mapGuess){
+        const distance=result.difference===0?'precies goed':`${Math.round(result.difference)} km ernaast`;
+        outcome=`Kaartpin — ${distance} — +${result.points} punten (totaal ${result.total_score})`;
       }else outcome=result.correct?`✅ Goed! +${result.points} punten (totaal ${result.total_score})`:`❌ Fout (totaal ${result.total_score})`;
-      if((estimate||location)&&result.answered&&result.difference===closestDifference)item.className='closest-guess';
+      if((estimate||location||mapGuess)&&result.answered&&result.difference===closestDifference)item.className='closest-guess';
       image.className='avatar-mini';image.src=`/static/avatars/${result.avatar}.svg`;image.alt='';
       label.textContent=`${result.name} — ${outcome}`;item.append(image,label);
       results.append(item);

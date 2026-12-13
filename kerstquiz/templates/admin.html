@@ -8,7 +8,6 @@
 </head>
 <body>
   <main>
-    <p><a href="/">← Startscherm</a></p>
     <h1>🎄 Quizmaster: {{ title }}</h1>
     <section id="login">
       <label for="pin">Quizmaster-pincode</label>
@@ -28,6 +27,10 @@
       </div>
       <p id="admin-feedback" class="feedback" role="status" aria-live="polite"></p>
       <p id="now"></p>
+      <section id="participants-section" hidden>
+        <h2>Deelnemers</h2>
+        <ul id="participants-list" class="admin-player-list"></ul>
+      </section>
       <section id="score-section" hidden>
         <h2 id="score-title">Tussenstand</h2>
         <ol id="scores"></ol>
@@ -72,12 +75,11 @@ async function login() {
   }
 }
 
-async function runAction(path) {
+async function runAction(path, buttonId) {
   if (runAction.busy) return;
   runAction.busy = true;
-  document.querySelectorAll('#controls .row button').forEach(button => {
-    if (button.id !== 'status-button') button.disabled = true;
-  });
+  const actionButton = document.querySelector(buttonId);
+  if (actionButton) actionButton.disabled = true;
   try {
     const response = await post(path);
     const data = await response.json();
@@ -98,16 +100,36 @@ async function runAction(path) {
   } catch (error) {
     showError('Geen verbinding met de quizserver. Probeer opnieuw.');
   } finally {
+    if (actionButton) actionButton.disabled = false;
     runAction.busy = false;
     refresh();
   }
 }
 
-function startQuiz() { runAction('/api/admin/start'); }
-function nextQuestion() { runAction('/api/admin/next'); }
-function togglePause() { runAction('/api/admin/pause'); }
-function finishQuiz() { runAction('/api/admin/finish'); }
-function newGame() { runAction('/api/admin/new-game'); }
+function startQuiz() { runAction('/api/admin/start', '#start-button'); }
+function nextQuestion() { runAction('/api/admin/next', '#next-button'); }
+function togglePause() { runAction('/api/admin/pause', '#pause-button'); }
+function finishQuiz() { runAction('/api/admin/finish', '#finish-button'); }
+function newGame() { runAction('/api/admin/new-game', '#new-game-button'); }
+
+async function removePlayer(playerId) {
+  try {
+    const response = await fetch(`/api/admin/players/${encodeURIComponent(playerId)}`, {
+      method: 'DELETE'
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      showError(data.error || 'De deelnemer kon niet worden verwijderd.');
+      return;
+    }
+    const box = document.querySelector('#admin-feedback');
+    box.textContent = `${data.name} is uit het spel gehaald.`;
+    box.className = 'feedback success';
+    refresh();
+  } catch (error) {
+    showError('Geen verbinding met de quizserver. Probeer opnieuw.');
+  }
+}
 
 function renderStatus(data) {
   const start = document.querySelector('#start-button');
@@ -123,6 +145,10 @@ function renderStatus(data) {
   pause.textContent = data.phase === 'paused' ? 'Hervatten' : 'Pauzeren';
   finish.hidden = data.phase === 'lobby' || data.phase === 'finished';
   newGameButton.hidden = data.phase !== 'finished';
+  finish.disabled = !['answering', 'paused', 'reveal'].includes(data.phase);
+  pause.disabled = !['answering', 'paused'].includes(data.phase);
+  next.disabled = data.phase !== 'reveal';
+  newGameButton.disabled = data.phase !== 'finished';
 
   let statusText = data.player_count
     ? `Quiz niet gestart · ${data.player_count} deelnemer${data.player_count===1?'':'s'} klaar`
@@ -165,6 +191,31 @@ function renderStatus(data) {
     label.textContent = `${player.name}: ${player.score}`;
     item.append(image, label);
     scores.append(item);
+  });
+
+  const participants = document.querySelector('#participants-list');
+  const participantsSection = document.querySelector('#participants-section');
+  participants.replaceChildren();
+  participantsSection.hidden = !data.players.length;
+  data.players.forEach(player => {
+    const item = document.createElement('li');
+    const avatar = document.createElement('img');
+    const name = document.createElement('span');
+    const connection = document.createElement('small');
+    const remove = document.createElement('button');
+    avatar.className = 'avatar-mini';
+    avatar.src = `/static/avatars/${player.avatar}.svg`;
+    avatar.alt = '';
+    name.textContent = `${player.name} · ${player.score} punten`;
+    connection.className = player.connected ? 'connection online' : 'connection offline';
+    connection.textContent = player.connected ? 'verbonden' : 'offline';
+    remove.type = 'button';
+    remove.className = 'remove-player-button';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', `${player.name} uit het spel halen`);
+    remove.onclick = () => removePlayer(player.id);
+    item.append(avatar, name, connection, remove);
+    participants.append(item);
   });
 }
 

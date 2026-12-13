@@ -150,7 +150,7 @@ class QuizState:
         for player in self.players.values():
             response = player["answers"].get(question_id)
             difference = None
-            if response is not None and question["type"] == "location":
+            if response is not None and question["type"] in {"location", "map_guess"}:
                 difference = response.get("difference")
             elif is_estimate and response is not None:
                 difference = abs(float(response["value"]) - correct_answer)
@@ -177,7 +177,7 @@ class QuizState:
                     item["name"].casefold(),
                 ),
             )
-        if question["type"] == "location":
+        if question["type"] in {"location", "map_guess"}:
             return sorted(
                 results,
                 key=lambda item: (
@@ -202,6 +202,8 @@ class QuizState:
         question.pop("answer", None)
         question.pop("tolerance", None)
         question.pop("points", None)
+        for field in ("target", "maximum_distance_km", "correct_radius_km"):
+            question.pop(field, None)
         if question.get("type") == "location":
             question["choices"] = [choice["label"] for choice in question["choices"]]
         if question.get("deezer_query"):
@@ -231,6 +233,9 @@ class QuizState:
             "time_limit",
             "points",
             "music_preview_pending",
+            "image_url",
+            "image_credit",
+            "image_link",
         ):
             question.pop(field, None)
         return question

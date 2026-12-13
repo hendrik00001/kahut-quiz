@@ -28,9 +28,11 @@
     <section id="game" hidden>
       <p id="player-badge" class="player-badge"></p>
       <div id="answers"></div>
+      <p id="map-note" class="small-note" role="status" aria-live="polite" hidden></p>
       <p id="status" class="feedback" role="status" aria-live="polite"></p>
     </section>
   </main>
+<script src="/static/js/map-question.js"></script>
 <script>
 let selectedAvatar=null;
 let refreshing=false;
@@ -167,7 +169,7 @@ async function refresh(){
         status.textContent=`🏆 Je bent ${place} geworden!`;
       }else if(data.phase==='reveal'&&data.player_result){
         const place=data.rank===1?'1e':`${data.rank}e`;
-        if(data.result_type==='location'){
+        if(['location','map_guess'].includes(data.result_type)){
           const distance=data.player_result.distance_km||0;
           const distanceText=distance<1?`${Math.round(distance*1000)} meter`:`${Math.round(distance)} km`;
           status.textContent=data.player_result.correct
@@ -189,20 +191,33 @@ async function refresh(){
     }
     const questionId=data.question?.id||'';
     if(area.dataset.questionId!==questionId){
+      if(window.destroyMapQuestion)window.destroyMapQuestion();
       area.replaceChildren();area.dataset.questionId=questionId;
+      area.dataset.mapSelected='false';
+      const mapNote=document.querySelector('#map-note');mapNote.hidden=true;mapNote.textContent='';
       if(data.question&&!data.answered&&['multiple_choice','location'].includes(data.question.type)){
         data.question.choices.forEach((choice,index)=>{
           const button=document.createElement('button');
           button.className=`answer-option answer-option-${index%4}`;
           button.textContent=choice;button.onclick=()=>send(choice);area.append(button);
         });
+      }else if(data.question&&!data.answered&&data.question.type==='map_guess'){
+        const map=document.createElement('div');map.id='answer-map';map.className='answer-map';
+        const button=document.createElement('button');button.type='button';button.className='map-submit';button.textContent='Verstuur';
+        button.disabled=true;button.onclick=()=>{if(area.dataset.mapPoint)send(JSON.parse(area.dataset.mapPoint))};
+        area.append(map,button);
+        const mapNote=document.querySelector('#map-note');mapNote.hidden=false;
+        window.mountMapQuestion(map,data.question.map_region,(point)=>{
+          area.dataset.mapPoint=JSON.stringify(point);area.dataset.mapSelected='true';button.disabled=false;
+        },message=>{mapNote.hidden=false;mapNote.textContent=message});
       }else if(data.question&&!data.answered){
         const input=document.createElement('input');input.id='guess';input.type='number';input.step='any';input.inputMode='decimal';input.placeholder='Jouw antwoord';
         const button=document.createElement('button');button.textContent='Verstuur';button.onclick=()=>send(input.value);input.addEventListener('keydown',event=>{if(event.key==='Enter')send(input.value)});area.append(input,button);
       }
     }
     area.querySelectorAll('button,input').forEach(control=>{
-      control.disabled=data.phase==='paused'||data.answered;
+      const needsMapPoint=control.classList.contains('map-submit')&&area.dataset.mapSelected!=='true';
+      control.disabled=data.phase==='paused'||data.answered||needsMapPoint;
     });
     if(data.answered){status.className='feedback success';status.textContent='✅ Antwoord ontvangen! Wacht op de rest…'}
     else if(data.phase==='paused'){status.className='feedback';status.textContent='Quiz gepauzeerd. Wacht even.'}

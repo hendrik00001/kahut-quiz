@@ -64,7 +64,7 @@ class QuizApplicationTests(unittest.TestCase):
     def test_bank_has_valid_questions_and_rotates(self) -> None:
         quiz = load_quiz()
         validate_bank(quiz)
-        self.assertEqual(len(quiz["questions"]), 92)
+        self.assertEqual(len(quiz["questions"]), 93)
 
         previous_games = []
         for _ in range(4):
@@ -73,6 +73,10 @@ class QuizApplicationTests(unittest.TestCase):
             self.assertEqual(len(question_ids), 20)
             self.assertTrue(any(q["type"] == "estimate" for q in selected["questions"]))
             self.assertTrue(any(q["type"] == "location" for q in selected["questions"]))
+            if not previous_games:
+                self.assertTrue(
+                    any(q["type"] == "map_guess" for q in selected["questions"])
+                )
             self.assertTrue(any(q.get("deezer_query") for q in selected["questions"]))
             self.assertTrue(all(question_ids.isdisjoint(old) for old in previous_games))
             previous_games.append(question_ids)
@@ -150,7 +154,10 @@ class QuizApplicationTests(unittest.TestCase):
         player, _player_id = self.add_player("Henk", "leo")
         self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
         question = self.state.quiz["questions"][0]
-        correct = question["answer"]
+        if question["type"] == "map_guess":
+            correct = question["target"]
+        else:
+            correct = question["answer"]
 
         response = player.post("/api/answer", json={"answer": correct})
         self.assertEqual(response.status_code, 200)
@@ -263,6 +270,46 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertNotIn("start-sound", phone_page)
         self.assertNotIn("← Startscherm", phone_page)
         self.assertIn('id="lobby-roster"', tv_page)
+        self.assertIn('id="participants-list"', admin_page)
+        self.assertNotIn('href="/"', admin_page)
+        self.assertIn("removePlayer(player.id)", admin_page)
+        self.assertIn("Math.random()*maxStart", tv_page)
+
+    def test_map_guess_scores_by_distance_and_does_not_leak_target(self) -> None:
+        question = next(
+            question
+            for question in load_quiz()["questions"]
+            if question["type"] == "map_guess"
+        )
+        self.state.question_bank = {"title": "Test", "questions": [question]}
+        self.state.quiz = {"title": "Test", "questions": [question]}
+        self.state.game_prepared = True
+        player, _player_id = self.add_player("Henk", "leo")
+        self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
+
+        phone_question = player.get("/api/state").json["question"]
+        self.assertEqual(phone_question["type"], "map_guess")
+        self.assertNotIn("target", phone_question)
+        self.assertNotIn("image_url", phone_question)
+        response = player.post(
+            "/api/answer",
+            json={"answer": {"latitude": 40.6892, "longitude": -74.0445}},
+        )
+        self.assertEqual(response.status_code, 200, response.json)
+        result = self.admin.get("/api/screen-state").json
+        self.assertEqual(result["phase"], "reveal")
+        self.assertTrue(result["results"][0]["correct"])
+
+    def test_quizmaster_can_remove_player_and_free_name_and_avatar(self) -> None:
+        _player, player_id = self.add_player("Henk", "leo")
+        response = self.admin.delete(f"/api/admin/players/{player_id}")
+        self.assertEqual(response.status_code, 200, response.json)
+
+        joined_again = self.app.test_client().post(
+            "/api/join", json={"name": "Henk", "avatar": "leo"}
+        )
+        self.assertEqual(joined_again.status_code, 200, joined_again.json)
+        self.assertEqual(self.admin.post("/api/admin/finish").status_code, 409)
 
     def test_info_and_error_logs_are_separate(self) -> None:
         log_dir = Path(self.temp_dir.name) / "logs"

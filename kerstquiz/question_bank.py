@@ -5,6 +5,7 @@ import logging
 import math
 import random
 from pathlib import Path
+from urllib.parse import urlparse
 
 from kerstquiz.config import ROOT
 
@@ -117,6 +118,69 @@ def validate_bank(quiz: dict) -> None:
                 raise ValueError(
                     f"Vraag {question['id']} heeft een ongeldige afstandsschaal."
                 )
+        elif question.get("type") == "map_guess":
+            target = question.get("target")
+            if not isinstance(target, dict):
+                raise ValueError(f"Vraag {question['id']} heeft geen kaartdoel.")
+            for coordinate in ("latitude", "longitude"):
+                value = target.get(coordinate)
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)
+                ):
+                    raise ValueError(
+                        f"Vraag {question['id']} heeft ongeldige kaartcoördinaten."
+                    )
+            if not -90 <= target["latitude"] <= 90:
+                message = (
+                    f"Vraag {question['id']} heeft een breedtegraad buiten bereik."
+                )
+                raise ValueError(message)
+            if not -180 <= target["longitude"] <= 180:
+                message = f"Vraag {question['id']} heeft een lengtegraad buiten bereik."
+                raise ValueError(message)
+            if (
+                not isinstance(question.get("answer"), str)
+                or not question["answer"].strip()
+            ):
+                message = f"Vraag {question['id']} heeft geen plaatsnaam als antwoord."
+                raise ValueError(message)
+            if question.get("map_region", "world") not in {
+                "world",
+                "north_america",
+                "south_america",
+                "europe",
+                "africa",
+                "asia",
+                "oceania",
+            }:
+                message = f"Vraag {question['id']} heeft een onbekend kaartgebied."
+                raise ValueError(message)
+            maximum_distance = question.get("maximum_distance_km", 10000)
+            radius = question.get("correct_radius_km", 25)
+            distance_settings = (
+                ("maximum_distance_km", maximum_distance),
+                ("correct_radius_km", radius),
+            )
+            for label, value in distance_settings:
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)
+                    or value <= 0
+                ):
+                    message = f"Vraag {question['id']} heeft een ongeldige {label}."
+                    raise ValueError(message)
+            image_url = question.get("image_url")
+            parsed_image = urlparse(image_url) if isinstance(image_url, str) else None
+            if (
+                parsed_image is None
+                or parsed_image.scheme != "https"
+                or not parsed_image.netloc
+            ):
+                message = f"Vraag {question['id']} heeft geen geldige HTTPS-afbeelding."
+                raise ValueError(message)
         elif question.get("type") == "estimate":
             if isinstance(question.get("answer"), bool) or not isinstance(
                 question.get("answer"), (int, float)
@@ -217,6 +281,7 @@ def select_game(quiz: dict, count: int = QUESTIONS_PER_GAME) -> dict:
 
     # Keep every game varied and make the requested special rounds appear every time.
     add_one([question for question in available if question["type"] == "location"])
+    add_one([question for question in available if question["type"] == "map_guess"])
     add_one([question for question in available if question["type"] == "estimate"])
     add_one([question for question in available if question.get("deezer_query")])
     add_one([question for question in available if question.get("image")])
@@ -241,6 +306,7 @@ def select_game(quiz: dict, count: int = QUESTIONS_PER_GAME) -> dict:
     # fill to consume every music or location question in one game.
     reserved_types = {
         "location": any(item["type"] == "location" for item in selected),
+        "map_guess": any(item["type"] == "map_guess" for item in selected),
     }
     has_music = any(item.get("deezer_query") for item in selected)
     remaining = [
@@ -248,6 +314,7 @@ def select_game(quiz: dict, count: int = QUESTIONS_PER_GAME) -> dict:
         for question in available
         if question not in selected
         and not (reserved_types["location"] and question["type"] == "location")
+        and not (reserved_types["map_guess"] and question["type"] == "map_guess")
         and not (has_music and question.get("deezer_query"))
     ]
     selected.extend(random.sample(remaining, count - len(selected)))
