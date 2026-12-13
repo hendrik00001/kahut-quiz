@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+  <title id="title">Kersthuis op een heuvel</title>
+  <desc id="desc">Een warm verlicht huis op een besneeuwde heuvel, met kerstbomen en vallende sneeuw.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102d3a"/><stop offset="1" stop-color="#347168"/></linearGradient>
+    <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#c6e4d7"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1200" height="430" rx="34" fill="url(#sky)"/>
+  <circle cx="1000" cy="82" r="37" fill="#ffe8ae" opacity=".92"/>
+  <g fill="#fff8dd"><circle cx="130" cy="72" r="3"/><circle cx="287" cy="104" r="2"/><circle cx="494" cy="58" r="3"/><circle cx="782" cy="92" r="2"/><circle cx="1092" cy="156" r="3"/></g>
+  <path fill="#d5e9d8" d="M0 278Q170 174 348 260T692 239T1025 258T1200 214V430H0Z"/>
+  <path fill="url(#snow)" d="M0 333Q178 227 378 304T744 286T1060 310T1200 278V430H0Z"/>
+  <g fill="#17463d" stroke="#10372f" stroke-width="5"><path d="M119 341l63-154 63 154h-38l49 58H107l49-58z"/><path d="M956 337l66-166 67 166h-42l51 62H944l52-62z"/><path d="M818 365l45-111 46 111h-31l39 44H809l38-44z"/></g>
+  <g>
+    <path fill="#a8473e" stroke="#713533" stroke-width="7" d="M393 267l164-127 168 127v137H393z"/>
+    <path fill="#f7e7c2" stroke="#713533" stroke-width="7" d="M369 270l188-148 192 148-23 23-169-126-165 126z"/>
+    <path fill="#694843" d="M529 320h66v84h-66z"/>
+    <g fill="#ffd96d" filter="url(#glow)"><rect x="435" y="300" width="56" height="52" rx="7"/><rect x="629" y="300" width="56" height="52" rx="7"/></g>
+    <g stroke="#8d5b3e" stroke-width="5"><path d="M463 300v52m-28-26h56m166-26v52m-28-26h56"/></g>
+    <path fill="#75413b" d="M676 166h35v64h-35z"/>
+    <path d="M694 160q-21-19 4-36t-4-31" fill="none" stroke="#f7f4e9" stroke-width="11" stroke-linecap="round" class="smoke"/>
+    <path fill="#f6ce70" d="M548 113l10-29 10 29z"/>
+  </g>
+  <g fill="#fff" opacity=".9" class="snowflakes"><circle cx="312" cy="192" r="5"/><circle cx="779" cy="175" r="5"/><circle cx="866" cy="244" r="4"/><circle cx="251" cy="282" r="4"/><circle cx="730" cy="112" r="4"/></g>
+  <style>
+    .smoke{animation:drift 3s ease-in-out infinite alternate;transform-origin:690px 150px}
+    .snowflakes{animation:fall 5s linear infinite alternate}
+    @keyframes drift{to{transform:translate(8px,-9px);opacity:.45}}
+    @keyframes fall{to{transform:translateY(35px)}}
+  </style>
+</svg>

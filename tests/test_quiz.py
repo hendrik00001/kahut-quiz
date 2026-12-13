@@ -120,6 +120,22 @@ class QuizApplicationTests(unittest.TestCase):
         if question["type"] == "multiple_choice":
             self.assertEqual(sum(screen["option_counts"].values()), 2)
 
+    def test_one_player_answer_ends_round_and_admin_status_refreshes(self) -> None:
+        player, _player_id = self.add_player("Henk", "leo")
+        self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
+        question = self.state.quiz["questions"][0]
+        correct = question["answer"]
+
+        response = player.post("/api/answer", json={"answer": correct})
+        self.assertEqual(response.status_code, 200)
+        screen = self.admin.get("/api/screen-state")
+        self.assertEqual(screen.json["phase"], "reveal")
+
+        status = self.admin.get("/api/admin/status")
+        self.assertEqual(status.status_code, 200)
+        self.assertEqual(status.json["phase"], "reveal")
+        self.assertEqual(status.json["answers_received"], 1)
+
     def test_pause_freezes_timer_and_rejects_answer(self) -> None:
         player, _player_id = self.add_player("Henk", "leo")
         self.add_player("Oma", "opa")

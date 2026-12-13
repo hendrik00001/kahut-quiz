@@ -8,7 +8,8 @@
 </head>
 <body class="tv-body">
   <main class="tv" id="tv">
-    <p class="tv-kicker">🎄 Gezellig samen quizzen 🎄</p>
+    <img id="intro-scene" class="tv-intro-scene" src="/static/images/winterheuvel.svg" alt="Sneeuwheuvel met een verlicht huis en kerstbomen">
+    <button id="intro-music-button" class="intro-music-button" type="button" onclick="toggleIntroMusic()">▶ Speel vrolijk kerstintro</button>
     <h1 id="title">{{ title }}</h1>
     <p id="round" class="tv-round"></p>
     <p id="instruction" class="tv-instruction"></p>
@@ -29,6 +30,32 @@
     <ol id="podium" class="podium" hidden></ol>
   </main>
 <script>
+let introContext=null,introTimer=null,introNodes=[];
+function playIntroPhrase(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  introContext=introContext||new AudioContextClass();
+  introContext.resume();
+  const notes=[659.25,783.99,987.77,783.99,880,1046.5,987.77,783.99,659.25,587.33,659.25,783.99];
+  const start=introContext.currentTime+.04;
+  notes.forEach((frequency,index)=>{
+    const oscillator=introContext.createOscillator(),gain=introContext.createGain();
+    const noteStart=start+index*.22;
+    oscillator.type='triangle';oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(.0001,noteStart);gain.gain.exponentialRampToValueAtTime(.075,noteStart+.025);gain.gain.exponentialRampToValueAtTime(.0001,noteStart+.2);
+    oscillator.connect(gain);gain.connect(introContext.destination);oscillator.start(noteStart);oscillator.stop(noteStart+.21);introNodes.push(oscillator);
+  });
+}
+function stopIntroMusic(){
+  if(introTimer){clearInterval(introTimer);introTimer=null}
+  introNodes.forEach(node=>{try{node.stop()}catch(error){}});introNodes=[];
+  const button=document.querySelector('#intro-music-button');button.textContent='▶ Speel vrolijk kerstintro';
+}
+function toggleIntroMusic(){
+  const button=document.querySelector('#intro-music-button');
+  if(introTimer){stopIntroMusic();return}
+  playIntroPhrase();introTimer=setInterval(playIntroPhrase,3000);button.textContent='⏸ Stop intro';
+}
 function showMedia(question){
   const image=document.querySelector('#image');
   const video=document.querySelector('#video');
@@ -57,6 +84,11 @@ function render(state){
   const answerProgress=document.querySelector('#answer-progress');
   const correctAnswer=document.querySelector('#correct-answer');
   const joinPanel=document.querySelector('#join-panel');
+  const introScene=document.querySelector('#intro-scene');
+  const introButton=document.querySelector('#intro-music-button');
+  introScene.hidden=state.phase!=='lobby';
+  introButton.hidden=state.phase!=='lobby';
+  if(state.phase!=='lobby'&&introTimer)stopIntroMusic();
   joinPanel.hidden=state.phase==='finished';
   joinPanel.classList.toggle('compact',state.phase!=='lobby'&&state.phase!=='finished');
   if(newStage){

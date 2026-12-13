@@ -10,10 +10,9 @@
   <main class="participant">
     <h1>🎄 {{ title }}</h1>
     <section id="signup">
-      <p><a href="/">← Startscherm</a></p>
       <label for="name">Kies jouw naam</label>
       <input id="name" maxlength="24" autocomplete="name">
-      <h2>Kies jouw portret</h2>
+      <h2>Kies je avatar</h2>
       <div id="avatar-list" class="avatar-list" aria-label="Beschikbare portretten">
         {% for avatar in avatars %}
         <button class="avatar-choice" type="button" data-avatar="{{ avatar }}" aria-label="Portret {{ loop.index }}" aria-pressed="false">
@@ -24,18 +23,15 @@
       </div>
       <p id="join-error" class="feedback error" role="alert"></p>
       <button id="login-button" type="button" onclick="join()">Login</button>
-      <p class="small-note">Tik op Login om het geluid voor de laatste 10 seconden te activeren.</p>
     </section>
     <section id="game" hidden>
       <p id="player-badge" class="player-badge"></p>
-      <button id="start-sound" type="button" onclick="startSound()">🔔 Start quizgeluid</button>
       <div id="answers"></div>
       <p id="status" class="feedback" role="status" aria-live="polite"></p>
     </section>
   </main>
 <script>
 let selectedAvatar=null;
-let soundContext=null,lastBeepSecond=null,timerQuestionId='';
 
 document.querySelectorAll('.avatar-choice').forEach(button=>{
   button.addEventListener('click',()=>{
@@ -68,20 +64,7 @@ async function loadAvatars(){
   });
 }
 
-function enableSound(){
-  const Context=window.AudioContext||window.webkitAudioContext;
-  if(Context){soundContext=soundContext||new Context();soundContext.resume()}
-}
-function beep(){
-  if(!soundContext)return;
-  const oscillator=soundContext.createOscillator(),gain=soundContext.createGain();
-  oscillator.frequency.value=880;gain.gain.value=.12;
-  oscillator.connect(gain);gain.connect(soundContext.destination);
-  oscillator.start();oscillator.stop(soundContext.currentTime+.12);
-}
-
 async function join(){
-  enableSound();
   const error=document.querySelector('#join-error');error.textContent='';
   if(!selectedAvatar){error.textContent='Kies eerst een vrij portret.';return}
   const button=document.querySelector('#login-button');button.disabled=true;
@@ -94,12 +77,6 @@ async function join(){
     refresh();
   }catch(networkError){error.textContent='Geen verbinding met de quizserver. Probeer opnieuw.'}
   finally{button.disabled=false}
-}
-
-function startSound(){
-  enableSound();
-  document.querySelector('#start-sound').hidden=true;
-  document.querySelector('#status').textContent='🔔 Geluid staat aan. Je hoort de laatste 10 seconden.';
 }
 
 async function send(answer){
@@ -163,9 +140,6 @@ async function refresh(){
   }
   const area=document.querySelector('#answers');
   if(data.player)showPlayer(data.player);
-  const questionId=data.question?.id||'';
-  if(questionId!==timerQuestionId){timerQuestionId=questionId;lastBeepSecond=null}
-  if(data.phase==='answering'&&data.seconds_remaining>0&&data.seconds_remaining<=10&&data.seconds_remaining!==lastBeepSecond){beep();lastBeepSecond=data.seconds_remaining}
   const status=document.querySelector('#status');
   if(data.phase==='reveal'||data.phase==='finished'){
     area.replaceChildren();area.dataset.questionId='';
@@ -180,7 +154,6 @@ async function refresh(){
         :`❌ Niet goed. 0 punten. Je staat ${place} van ${data.participant_count}.`;
     }else if(data.phase==='reveal')status.textContent='⏱️ Tijd is om! Je hebt geen antwoord verstuurd.';
     else status.textContent='De quiz is afgelopen.';
-    document.querySelector('#start-sound').hidden=true;
     return;
   }
   if(data.phase==='lobby'&&data.player){

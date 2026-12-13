@@ -15,3 +15,5 @@ def configure_logging() -> None:
             logging.FileHandler(log_dir / "kerstquiz.log", encoding="utf-8"),
         ],
     )
+    # Keep application messages but hide frequent browser polling access lines.
+    logging.getLogger("werkzeug").setLevel(logging.WARNING)

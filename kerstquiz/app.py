@@ -403,6 +403,7 @@ def create_app() -> Flask:
             return jsonify(error="Log eerst in als quizmaster."), 401
         state.maybe_reveal()
         question = state.public_question()
+        phase = current_phase(state)
         return jsonify(
             question=question,
             phase=current_phase(state),

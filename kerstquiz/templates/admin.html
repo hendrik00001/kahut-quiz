@@ -28,8 +28,10 @@
       </div>
       <p id="admin-feedback" class="feedback" role="status" aria-live="polite"></p>
       <p id="now"></p>
-      <h2>Tussenstand</h2>
-      <ol id="scores"></ol>
+      <section id="score-section" hidden>
+        <h2 id="score-title">Tussenstand</h2>
+        <ol id="scores"></ol>
+      </section>
     </section>
   </main>
 <script>
@@ -100,8 +102,8 @@ function renderStatus(data) {
   const finish = document.querySelector('#finish-button');
   const newGameButton = document.querySelector('#new-game-button');
   start.hidden = data.phase !== 'lobby';
-  next.hidden = data.phase === 'lobby' || data.phase === 'finished';
-  next.disabled = data.phase !== 'reveal';
+  next.hidden = data.phase !== 'reveal';
+  next.disabled = false;
   pause.hidden = !['answering', 'paused'].includes(data.phase);
   pause.textContent = data.phase === 'paused' ? 'Hervatten' : 'Pauzeren';
   finish.hidden = data.phase === 'lobby' || data.phase === 'finished';
@@ -119,14 +121,19 @@ function renderStatus(data) {
     statusText = 'Quiz beëindigd';
   }
   document.querySelector('#status-button').textContent = statusText;
+  document.querySelector('#score-section').hidden = data.phase === 'lobby';
+  document.querySelector('#score-title').textContent =
+    data.phase === 'finished' ? 'Eindstand' : 'Tussenstand';
 
   const now = document.querySelector('#now');
   if (data.phase === 'reveal') {
     now.textContent = 'Uitslag staat op het tv-scherm. Klik op Volgende vraag als je klaar bent.';
   } else if (data.phase === 'finished') {
     now.textContent = 'De eindstand staat op het tv-scherm. Je kunt een nieuw spel klaarzetten.';
+  } else if (data.phase === 'answering') {
+    now.textContent = `${data.answers_received} van ${data.player_count} antwoorden binnen.`;
   } else {
-    now.textContent = data.question ? data.question.prompt : '';
+    now.textContent = data.phase === 'paused' ? 'De vraagronde is gepauzeerd.' : '';
   }
 
   const scores = document.querySelector('#scores');
