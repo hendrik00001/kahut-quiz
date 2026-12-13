@@ -28,13 +28,14 @@ def register_participant_routes(app: Flask, state: QuizState) -> None:
 
     @app.get("/api/avatars")
     def avatar_choices():
-        in_use = {player["avatar"] for player in state.players.values()}
-        return jsonify(
-            avatars=[
-                {"id": avatar, "available": avatar not in in_use}
-                for avatar in PLAYER_AVATARS
-            ]
-        )
+        with state.lock:
+            in_use = {player["avatar"] for player in state.players.values()}
+            return jsonify(
+                avatars=[
+                    {"id": avatar, "available": avatar not in in_use}
+                    for avatar in PLAYER_AVATARS
+                ]
+            )
 
     @app.post("/api/join")
     def join():
@@ -84,49 +85,56 @@ def register_participant_routes(app: Flask, state: QuizState) -> None:
 
     @app.get("/api/state")
     def public_state():
-        player = state.players.get(session.get("player_id"))
-        if player:
-            player["last_seen"] = time.monotonic()
-        state.maybe_reveal()
-        phase = current_phase(state)
-        question = (
-            state.participant_question() if phase in {"answering", "paused"} else None
-        )
-        rank = None
-        if player:
-            rank = 1 + sum(
-                competitor["score"] > player["score"]
-                for competitor in state.players.values()
+        with state.lock:
+            player = state.players.get(session.get("player_id"))
+            if player:
+                player["last_seen"] = time.monotonic()
+            state.maybe_reveal()
+            phase = current_phase(state)
+            question = (
+                state.participant_question()
+                if phase in {"answering", "paused"}
+                else None
             )
-        player_result = None
-        result_question = None
-        if phase == "reveal":
-            result_question = state.quiz["questions"][state.question_index]
-        elif phase == "finished" and state.question_index > 0:
-            result_question = state.quiz["questions"][state.question_index - 1]
-        if player and result_question:
-            response = player["answers"].get(result_question["id"])
-            if response:
-                player_result = {
-                    "correct": response["correct"],
-                    "points": response["points"],
-                    "distance_km": response.get("difference"),
-                }
-        return jsonify(
-            question=question,
-            answered=bool(player and question and question["id"] in player["answers"]),
-            player_result=player_result,
-            phase=phase,
-            seconds_remaining=state.seconds_remaining(),
-            rank=rank,
-            participant_count=len(state.players),
-            player=(
-                {"name": player["name"], "avatar": player["avatar"]} if player else None
-            ),
-            title=state.quiz["title"],
-            finished=phase == "finished",
-            result_type=(result_question["type"] if result_question else None),
-        )
+            rank = None
+            if player:
+                rank = 1 + sum(
+                    competitor["score"] > player["score"]
+                    for competitor in state.players.values()
+                )
+            player_result = None
+            result_question = None
+            if phase == "reveal":
+                result_question = state.quiz["questions"][state.question_index]
+            elif phase == "finished" and state.question_index > 0:
+                result_question = state.quiz["questions"][state.question_index - 1]
+            if player and result_question:
+                response = player["answers"].get(result_question["id"])
+                if response:
+                    player_result = {
+                        "correct": response["correct"],
+                        "points": response["points"],
+                        "distance_km": response.get("difference"),
+                    }
+            return jsonify(
+                question=question,
+                answered=bool(
+                    player and question and question["id"] in player["answers"]
+                ),
+                player_result=player_result,
+                phase=phase,
+                seconds_remaining=state.seconds_remaining(),
+                rank=rank,
+                participant_count=len(state.players),
+                player=(
+                    {"name": player["name"], "avatar": player["avatar"]}
+                    if player
+                    else None
+                ),
+                title=state.quiz["title"],
+                finished=phase == "finished",
+                result_type=(result_question["type"] if result_question else None),
+            )
 
     @app.post("/api/answer")
     def answer():

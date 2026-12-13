@@ -153,7 +153,7 @@ class QuizState:
             if response is not None and question["type"] in {"location", "map_guess"}:
                 difference = response.get("difference")
             elif is_estimate and response is not None:
-                difference = abs(float(response["value"]) - correct_answer)
+                difference = round(abs(float(response["value"]) - correct_answer), 2)
             results.append(
                 {
                     "name": player["name"],

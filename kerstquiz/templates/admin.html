@@ -63,7 +63,8 @@ async function login() {
       pin: document.querySelector('#pin').value
     });
     if (!response.ok) {
-      document.querySelector('#login-feedback').textContent =
+      const data = await response.json();
+      document.querySelector('#login-feedback').textContent = data.error ||
         'Pincode klopt niet. Probeer het opnieuw.';
       return;
     }

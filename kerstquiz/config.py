@@ -32,7 +32,15 @@ def load_settings() -> dict:
     pin = secret_values.get("admin_pin")
     if not isinstance(pin, str) or not pin.strip():
         raise ValueError("Vul een quizmaster-pincode in config/secrets.json in.")
-    settings["admin_pin"] = pin.strip()
+    pin = pin.strip()
+    if pin.casefold() in {
+        "verander-mij",
+        "kies-een-eigen-pincode",
+        "change-me",
+        "your-pin-here",
+    }:
+        raise ValueError("Vervang de voorbeeldpincode in config/secrets.json.")
+    settings["admin_pin"] = pin
     port = settings.get("port")
     if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
         raise ValueError("De serverpoort in config/settings.json moet 1–65535 zijn.")

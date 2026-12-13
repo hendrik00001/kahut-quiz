@@ -190,7 +190,7 @@ def validate_bank(quiz: dict) -> None:
             if not math.isfinite(float(question["answer"])):
                 raise ValueError(f"Vraag {question['id']} heeft geen eindig antwoord.")
             try:
-                tolerance = float(question.get("tolerance", 0))
+                tolerance = float(question.get("tolerance", 10))
             except (TypeError, ValueError) as error:
                 message = f"Vraag {question['id']} heeft een ongeldige tolerantie."
                 raise ValueError(message) from error

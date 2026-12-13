@@ -110,6 +110,9 @@ def score_answer(question: dict, raw_answer: object, speed: float) -> ScoredAnsw
             points = 0
         return ScoredAnswer(str(raw_answer).strip(), is_correct, points, distance)
 
-    is_correct = str(raw_answer) == str(expected)
+    choices = question.get("choices", [])
+    if not isinstance(raw_answer, str) or raw_answer not in choices:
+        raise ValueError("Kies een van de antwoorden.")
+    is_correct = raw_answer == expected
     points = round(question.get("points", 1000) * speed) if is_correct else 0
-    return ScoredAnswer(str(raw_answer), is_correct, points)
+    return ScoredAnswer(raw_answer, is_correct, points)

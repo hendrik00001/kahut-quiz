@@ -37,7 +37,8 @@ moeten op hetzelfde wifi-netwerk zitten. De quiz gebruikt geen Kahoot-account.
 ### Aanmelden en spelen
 
 - Naam is verplicht, maximaal 24 tekens en niet hoofdlettergevoelig uniek. Een avatar
-  kan maar door één deelnemer tegelijk gebruikt worden.
+  kan maar door één deelnemer tegelijk gebruikt worden. Er zijn acht avatars; als ze
+  allemaal bezet zijn, vraag je de quizmaster iemand uit het spel te verwijderen.
 - Nieuwe deelnemers melden aan in de lobby of na afloop, niet tijdens een lopende quiz.
 - Deelnemers kunnen na een browserverversing terugkomen zolang de server draait. Naam,
   avatar, score en reeds ingestuurde antwoorden worden hersteld.
@@ -179,6 +180,8 @@ Configuratie en runtimegegevens:
 
 - `config/settings.json`: host, poort en eventueel `advertise_host` (laptop-IP).
 - `config/secrets.json`: `admin_pin`.
+- Kies zelf een niet-voorbeeldpincode. Na vijf onjuiste pogingen vanaf hetzelfde
+  apparaat wordt quizmasterlogin een minuut geblokkeerd.
 - `data/played_questions.json`: automatisch bijgehouden vraaghistorie, genegeerd door
   Git.
 - `logs/info.log` en `logs/error.log`: informatie en fouten.

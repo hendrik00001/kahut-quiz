@@ -21,6 +21,7 @@
         </button>
         {% endfor %}
       </div>
+      <p id="avatar-capacity-note" class="small-note" role="status" aria-live="polite" hidden></p>
       <p id="join-error" class="feedback error" role="alert"></p>
       <button id="login-button" type="button" onclick="join()">Login</button>
       <p><a class="start-link" href="/">← Terug naar startscherm</a></p>
@@ -60,6 +61,11 @@ document.querySelector('#name').addEventListener('keydown', event => {
 async function loadAvatars(){
   const response=await fetch('/api/avatars');
   const data=await response.json();
+  const availableCount=data.avatars.filter(avatar=>avatar.available).length;
+  const capacityNote=document.querySelector('#avatar-capacity-note');
+  capacityNote.hidden=availableCount>0;
+  capacityNote.textContent=availableCount===0
+    ?`Alle ${data.avatars.length} avatars zijn bezet. Vraag de quizmaster iemand uit het spel te halen om een plek vrij te maken.`:'';
   data.avatars.forEach(avatar=>{
     const button=document.querySelector(`[data-avatar="${avatar.id}"]`);
     if(!button)return;

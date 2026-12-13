@@ -40,7 +40,7 @@
   </main>
 <script>
 const CHRISTMAS_VIDEO_ID='lx79NjzOdz8';
-let youtubePlayer=null,introEnabled=false,randomStartPending=false,previousPhase='';
+let youtubePlayer=null,introEnabled=false,randomStartPending=false,previousPhase='',audioUnlocked=false;
 function updateIntroButton(){
   document.querySelector('#intro-music-button').textContent=introEnabled?'⏸ Stop kerstmuziek':'▶ Speel willekeurige kerstmuziek';
 }
@@ -57,6 +57,7 @@ function startRandomSegment(){
   youtubePlayer.playVideo();
 }
 function toggleIntroMusic(){
+  audioUnlocked=true;
   const note=document.querySelector('#intro-music-note');
   note.hidden=true;
   if(!youtubePlayer){note.hidden=false;note.textContent='YouTube wordt nog geladen. Tik zo nog een keer.';return}
@@ -219,7 +220,7 @@ function render(state){
       choices.append(item);
     });
   }
-  const mediaSignature=[q.id,q.image,q.image_url,q.image_credit,q.video,q.audio,q.music_url,q.music_credit].join('|');
+  const mediaSignature=[q.id,q.image,q.image_url,q.image_credit,q.video,q.audio,q.music_url].join('|');
   if(main.dataset.mediaSignature!==mediaSignature){main.dataset.mediaSignature=mediaSignature;showMedia(q)}
   const musicCredit=document.querySelector('#music-credit');
   musicCredit.hidden=state.phase!=='reveal'||!q.music_credit;

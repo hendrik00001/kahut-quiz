@@ -33,49 +33,50 @@ def register_screen_routes(app: Flask, state: QuizState, settings: dict) -> None
 
     @app.get("/api/screen-state")
     def screen_state():
-        state.maybe_reveal()
-        phase = current_phase(state)
-        active_question = (
-            state.public_question()
-            if phase in {"answering", "paused", "reveal"}
-            else None
-        )
-        results = state.reveal_results() if phase == "reveal" else []
-        if phase == "reveal" and active_question:
-            full_question = state.quiz["questions"][state.question_index]
-            active_question["music_credit"] = full_question.get("music_credit")
-            active_question["deezer_link"] = full_question.get("deezer_link")
-        return jsonify(
-            question=active_question,
-            phase=phase,
-            seconds_remaining=state.seconds_remaining(),
-            correct_answer=(
-                state.quiz["questions"][state.question_index]["answer"]
-                if phase == "reveal"
+        with state.lock:
+            state.maybe_reveal()
+            phase = current_phase(state)
+            active_question = (
+                state.public_question()
+                if phase in {"answering", "paused", "reveal"}
                 else None
-            ),
-            results=results,
-            answers_received=state.answers_received(
-                active_only=phase in {"answering", "paused"}
-            ),
-            player_count=(
-                len(state.active_players())
-                if phase in {"answering", "paused"}
-                else len(state.players)
-            ),
-            option_counts=state.answer_counts() if phase == "reveal" else {},
-            leaderboard=state.leaderboard() if phase == "finished" else [],
-            lobby_players=(
-                [
-                    {"name": player["name"], "avatar": player["avatar"]}
-                    for player in state.players.values()
-                ]
-                if phase == "lobby"
-                else []
-            ),
-            title=state.quiz["title"],
-            index=state.question_index,
-            total=len(state.quiz["questions"]),
-            started=state.started,
-            finished=phase == "finished",
-        )
+            )
+            results = state.reveal_results() if phase == "reveal" else []
+            if phase == "reveal" and active_question:
+                full_question = state.quiz["questions"][state.question_index]
+                active_question["music_credit"] = full_question.get("music_credit")
+                active_question["deezer_link"] = full_question.get("deezer_link")
+            return jsonify(
+                question=active_question,
+                phase=phase,
+                seconds_remaining=state.seconds_remaining(),
+                correct_answer=(
+                    state.quiz["questions"][state.question_index]["answer"]
+                    if phase == "reveal"
+                    else None
+                ),
+                results=results,
+                answers_received=state.answers_received(
+                    active_only=phase in {"answering", "paused"}
+                ),
+                player_count=(
+                    len(state.active_players())
+                    if phase in {"answering", "paused"}
+                    else len(state.players)
+                ),
+                option_counts=state.answer_counts() if phase == "reveal" else {},
+                leaderboard=state.leaderboard() if phase == "finished" else [],
+                lobby_players=(
+                    [
+                        {"name": player["name"], "avatar": player["avatar"]}
+                        for player in state.players.values()
+                    ]
+                    if phase == "lobby"
+                    else []
+                ),
+                title=state.quiz["title"],
+                index=state.question_index,
+                total=len(state.quiz["questions"]),
+                started=state.started,
+                finished=phase == "finished",
+            )

@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import kerstquiz.config as app_config
 import kerstquiz.question_bank as question_bank
+import kerstquiz.routes.admin as admin_routes
 from kerstquiz.app import create_app
 from kerstquiz.config import load_quiz
 from kerstquiz.deezer import refresh_previews
@@ -83,6 +84,80 @@ class QuizApplicationTests(unittest.TestCase):
 
         next_ids = {question["id"] for question in select_game(quiz)["questions"]}
         self.assertTrue(next_ids.isdisjoint(previous_games[-1]))
+
+    def test_estimate_tolerance_is_optional_but_must_be_positive_when_set(self) -> None:
+        quiz = load_quiz()
+        estimate = next(q for q in quiz["questions"] if q["type"] == "estimate")
+        estimate.pop("tolerance", None)
+        validate_bank(quiz)
+        estimate["tolerance"] = 0
+        with self.assertRaisesRegex(ValueError, "tolerantie"):
+            validate_bank(quiz)
+
+    def test_example_quizmaster_pin_is_rejected(self) -> None:
+        self.secrets_path.write_text(
+            json.dumps({"admin_pin": "kies-een-eigen-pincode"}), encoding="utf-8"
+        )
+        with self.assertRaisesRegex(ValueError, "voorbeeldpincode"):
+            app_config.load_settings()
+
+    def test_quizmaster_login_is_rate_limited_and_reports_wait(self) -> None:
+        now = [100.0]
+        client = self.app.test_client()
+        with patch.object(admin_routes.time, "monotonic", side_effect=lambda: now[0]):
+            for _ in range(4):
+                response = client.post("/api/admin/login", json={"pin": "wrong"})
+                self.assertEqual(response.status_code, 401)
+            response = client.post("/api/admin/login", json={"pin": "wrong"})
+            self.assertEqual(response.status_code, 429)
+            self.assertEqual(response.headers["Retry-After"], "60")
+            blocked = client.post(
+                "/api/admin/login", json={"pin": self.app.config["ADMIN_PIN"]}
+            )
+            self.assertEqual(blocked.status_code, 429)
+            self.assertIn("minuut", blocked.json["error"])
+            now[0] += 61
+            accepted = client.post(
+                "/api/admin/login", json={"pin": self.app.config["ADMIN_PIN"]}
+            )
+            self.assertEqual(accepted.status_code, 200)
+
+    def test_invalid_multiple_choice_is_rejected(self) -> None:
+        question = next(
+            q for q in load_quiz()["questions"] if q["type"] == "multiple_choice"
+        )
+        self.state.question_bank = {"title": "Test", "questions": [question]}
+        self.state.game_prepared = False
+        player, _player_id = self.add_player("Henk", "leo")
+        self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
+        response = player.post("/api/answer", json={"answer": "not an option"})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Kies een van de antwoorden", response.json["error"])
+
+    def test_all_taken_avatars_have_clear_join_guidance(self) -> None:
+        from kerstquiz.routes.common import PLAYER_AVATARS
+
+        for index, avatar in enumerate(PLAYER_AVATARS):
+            response = self.app.test_client().post(
+                "/api/join", json={"name": f"Speler {index}", "avatar": avatar}
+            )
+            self.assertEqual(response.status_code, 200)
+        choices = self.app.test_client().get("/api/avatars").json["avatars"]
+        self.assertTrue(all(not avatar["available"] for avatar in choices))
+        page = self.app.test_client().get("/join").get_data(as_text=True)
+        self.assertIn('id="avatar-capacity-note"', page)
+        self.assertIn("Vraag de quizmaster iemand uit het spel te halen", page)
+
+    def test_estimate_results_round_displayed_difference(self) -> None:
+        question = next(q for q in load_quiz()["questions"] if q["type"] == "estimate")
+        self.state.question_bank = {"title": "Test", "questions": [question]}
+        self.state.game_prepared = False
+        player, _player_id = self.add_player("Henk", "leo")
+        self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
+        response = player.post("/api/answer", json={"answer": question["answer"] + 0.3})
+        self.assertEqual(response.status_code, 200)
+        results = self.admin.get("/api/screen-state").json["results"]
+        self.assertEqual(results[0]["difference"], 0.3)
 
     def test_names_and_portrets_are_unique_and_reconnect_works(self) -> None:
         first, player_id = self.add_player("Henk", "leo")
@@ -274,6 +349,10 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertNotIn('href="/"', admin_page)
         self.assertIn("removePlayer(player.id)", admin_page)
         self.assertIn("Math.random()*maxStart", tv_page)
+        self.assertIn("audioUnlocked=false", tv_page)
+        self.assertIn("audioUnlocked=true", tv_page)
+        self.assertIn("q.music_url].join('|')", tv_page)
+        self.assertNotIn("q.music_credit].join('|')", tv_page)
 
     def test_map_guess_scores_by_distance_and_does_not_leak_target(self) -> None:
         question = next(
