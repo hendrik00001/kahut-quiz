@@ -11,12 +11,17 @@ KERSTQUIZ GEBRUIKEN EN TESTEN
    een icoon. Het icoon verschijnt in de tussenstand.
 6. Klik in het quizmaster-dashboard op "Quiz starten" en daarna op "Volgende vraag".
    De volledige vraag komt op de tv; de telefoon toont alleen de antwoordmogelijkheid.
+   De tv telt per vraag af. De telefoons geven een piepje in de laatste 10 seconden.
+   De uitslag verschijnt op de tv zodra iedereen heeft geantwoord of de tijd om is.
 7. De eindstand op de tv toont de nummers 1, 2 en 3.
 
 VRAGEN AANPASSEN
 Pas data/quiz.json aan. Elke vraag heeft een unieke id en type. Gebruik
 multiple_choice met choices/answer of estimate met een numeriek answer/tolerance.
 De prompt wordt op het tv-scherm getoond; telefoons tonen alleen de antwoordknoppen.
+Gebruik optionele velden `instruction` en `time_limit` (seconden, standaard 30).
+Punten stel je in met `points`; de voorbeeldvragen gebruiken 10 punten. Een juiste
+schatting krijgt meer punten naarmate die dichter bij `answer` ligt.
 Voor media kun je optionele velden gebruiken: `image` verwijst naar een bestand in
 kerstquiz/static/images, `video` naar kerstquiz/static/videos en `audio` naar
 kerstquiz/static/audio. `music_url` kan een audio-preview-URL bevatten. De bestanden

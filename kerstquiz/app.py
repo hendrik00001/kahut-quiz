@@ -34,6 +34,16 @@ def make_qr_data(url: str) -> str:
     return base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
+def current_phase(state: QuizState) -> str:
+    if not state.started:
+        return "lobby"
+    if state.question_index >= len(state.quiz["questions"]):
+        return "finished"
+    if state.question_revealed:
+        return "reveal"
+    return "answering"
+
+
 def create_app() -> Flask:
     settings = load_settings()
     app = Flask(__name__)
@@ -75,12 +85,21 @@ def create_app() -> Flask:
 
     @app.get("/api/state")
     def public_state():
+        state.maybe_reveal()
         player = state.players.get(session.get("player_id"))
+        phase = current_phase(state)
+        question = state.participant_question() if phase == "answering" else None
         return jsonify(
-            question=state.participant_question(),
-            player=player["name"] if player else None,
+            question=question,
+            answered=bool(player and question and question["id"] in player["answers"]),
+            phase=phase,
+            seconds_remaining=state.seconds_remaining(),
+            player=(
+                {"name": player["name"], "avatar": player["avatar"]}
+                if player else None
+            ),
             title=state.quiz["title"],
-            finished=state.started and state.question_index >= len(state.quiz["questions"]),
+            finished=phase == "finished",
         )
 
     @app.get("/screen")
@@ -104,14 +123,25 @@ def create_app() -> Flask:
 
     @app.get("/api/screen-state")
     def screen_state():
+        state.maybe_reveal()
+        phase = current_phase(state)
+        active_question = state.public_question() if phase in {"answering", "reveal"} else None
+        results = state.reveal_results() if phase == "reveal" else []
         return jsonify(
-            question=state.public_question(),
-            leaderboard=state.leaderboard(),
+            question=active_question,
+            phase=phase,
+            seconds_remaining=state.seconds_remaining(),
+            correct_answer=(
+                state.quiz["questions"][state.question_index]["answer"]
+                if phase == "reveal" else None
+            ),
+            results=results,
+            leaderboard=state.leaderboard() if phase == "finished" else [],
             title=state.quiz["title"],
             index=state.question_index,
             total=len(state.quiz["questions"]),
             started=state.started,
-            finished=state.started and state.question_index >= len(state.quiz["questions"]),
+            finished=phase == "finished",
         )
 
     @app.post("/api/answer")
@@ -121,28 +151,43 @@ def create_app() -> Flask:
             return jsonify(error="Meld je eerst aan."), 401
         payload = request.json or {}
         with state.lock:
+            state.maybe_reveal()
             question = state.public_question()
             if not question:
                 return jsonify(error="Er is nu geen vraag actief."), 409
+            if state.question_revealed:
+                return jsonify(error="De tijd is om; deze vraag is gesloten."), 409
             player = state.players[player_id]
             qid = question["id"]
             if qid in player["answers"]:
                 return jsonify(error="Je hebt deze vraag al beantwoord."), 409
             raw = payload.get("answer", "")
-            correct = state.quiz["questions"][state.question_index]["answer"]
+            question_data = state.quiz["questions"][state.question_index]
+            correct = question_data["answer"]
             if question["type"] == "estimate":
                 try:
                     submitted = float(raw)
                     target = float(correct)
-                    tolerance = float(state.quiz["questions"][state.question_index].get("tolerance", 10))
-                    points = max(0, round(question["points"] * (1 - abs(submitted - target) / tolerance)))
+                    tolerance = float(question_data.get("tolerance", 10))
+                    distance = abs(submitted - target)
+                    points = max(
+                        0,
+                        round(question_data["points"] * (1 - distance / tolerance)),
+                    )
+                    is_correct = points > 0
                 except (TypeError, ValueError):
                     return jsonify(error="Vul een getal in."), 400
             else:
-                points = question["points"] if str(raw) == str(correct) else 0
-            player["answers"][qid] = True
-            player["score"] += points
-        return jsonify(ok=True, points=points)
+                is_correct = str(raw) == str(correct)
+                points = question_data["points"] if is_correct else 0
+            player["answers"][qid] = {
+                "value": str(raw),
+                "correct": is_correct,
+                "points": points,
+                "awarded": False,
+            }
+            state.maybe_reveal()
+        return jsonify(ok=True)
 
     @app.get("/admin")
     @app.get("/quizmaster")
@@ -163,25 +208,38 @@ def create_app() -> Flask:
     def admin_start():
         if not require_admin():
             return jsonify(error="Log eerst in als quizmaster."), 401
-        state.started = True
-        state.question_index = 0
+        state.start_question(0)
         return jsonify(ok=True)
 
     @app.post("/api/admin/next")
     def admin_next():
         if not require_admin():
             return jsonify(error="Log eerst in als quizmaster."), 401
-        state.question_index = min(state.question_index + 1, len(state.quiz["questions"]))
-        state.started = True
+        state.maybe_reveal()
+        if state.started and state.question_index < len(state.quiz["questions"]):
+            if not state.question_revealed:
+                return jsonify(error="Wacht tot iedereen antwoordt of de timer afloopt."), 409
+            next_index = state.question_index + 1
+        else:
+            next_index = 0
+        if next_index < len(state.quiz["questions"]):
+            state.start_question(next_index)
+        else:
+            state.started = True
+            state.question_index = len(state.quiz["questions"])
+            state.question_opened_at = None
         return jsonify(ok=True)
 
     @app.get("/api/admin/status")
     def admin_status():
         if not require_admin():
             return jsonify(error="Log eerst in als quizmaster."), 401
+        state.maybe_reveal()
         question = state.public_question()
         return jsonify(
             question=question,
+            phase=current_phase(state),
+            seconds_remaining=state.seconds_remaining(),
             index=state.question_index,
             total=len(state.quiz["questions"]),
             leaderboard=state.leaderboard(),

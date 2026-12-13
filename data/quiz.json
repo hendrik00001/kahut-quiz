@@ -5,19 +5,23 @@
       "id": "q1",
       "type": "multiple_choice",
       "prompt": "Welke kleur heeft de neus van Rudolph?",
+      "instruction": "Kies een kleur",
       "image": null,
       "choices": ["Blauw", "Rood", "Groen", "Goud"],
       "answer": "Rood",
-      "points": 1000
+      "points": 10,
+      "time_limit": 30
     },
     {
       "id": "q2",
       "type": "estimate",
       "prompt": "Hoeveel rendieren staan er in het bekende liedje bij de slee van de Kerstman, Rudolph meegerekend?",
+      "instruction": "Vul een aantal in",
       "image": null,
       "answer": 9,
-      "points": 1000,
-      "tolerance": 10
+      "points": 10,
+      "tolerance": 10,
+      "time_limit": 30
     }
   ]
 }

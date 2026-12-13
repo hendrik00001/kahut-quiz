@@ -11,9 +11,11 @@
     <p class="tv-kicker">🎄 Familiequiz 🎄</p>
     <h1 id="title">{{ title }}</h1>
     <p id="round" class="tv-round"></p>
+    <p id="instruction" class="tv-instruction"></p>
     <h2 id="prompt">Welkom bij de kerstquiz!</h2>
+    <p id="countdown" class="tv-countdown" aria-live="off"></p>
     <section id="join-panel" class="tv-join">
-      <strong>Scan de QR-code om mee te doen</strong>
+      <strong>Scan de QR-code om aan te sluiten</strong>
       <img id="join-qr" alt="QR-code om deel te nemen">
       <span id="join-url"></span>
     </section>
@@ -21,6 +23,8 @@
     <img id="image" class="tv-media" alt="Afbeelding bij de vraag" hidden>
     <video id="video" class="tv-media" controls playsinline hidden></video>
     <audio id="audio" controls hidden></audio>
+    <p id="correct-answer" class="tv-correct" hidden></p>
+    <ol id="results" class="tv-results" hidden></ol>
     <ol id="podium" class="podium" hidden></ol>
   </main>
 <script>
@@ -37,22 +41,32 @@ function showMedia(question){
 }
 function render(state){
   const q=state.question;
-  const stage=state.finished?'finished':q?q.id:'intro';
+  const stage=state.phase==='finished'?'finished':q?`${q.id}-${state.phase}`:'lobby';
   const main=document.querySelector('#tv');
-  if(main.dataset.stage===stage)return;
-  main.dataset.stage=stage;
+  const newStage=main.dataset.stage!==stage;
+  if(newStage)main.dataset.stage=stage;
   const prompt=document.querySelector('#prompt');
+  const instruction=document.querySelector('#instruction');
+  const countdown=document.querySelector('#countdown');
   const choices=document.querySelector('#choices');
   const round=document.querySelector('#round');
   const podium=document.querySelector('#podium');
-  document.querySelector('#join-panel').hidden=Boolean(q||state.finished);
-  choices.replaceChildren();podium.replaceChildren();
-  document.querySelector('#image').hidden=true;
-  document.querySelector('#video').hidden=true;
-  document.querySelector('#audio').hidden=true;
-  if(state.finished){
+  const results=document.querySelector('#results');
+  const correctAnswer=document.querySelector('#correct-answer');
+  document.querySelector('#join-panel').hidden=state.phase!=='lobby';
+  if(newStage){
+    choices.replaceChildren();podium.replaceChildren();results.replaceChildren();
+    results.hidden=true;
+    document.querySelector('#image').hidden=true;
+    document.querySelector('#video').hidden=true;
+    document.querySelector('#audio').hidden=true;
+    correctAnswer.hidden=true;
+  }
+  if(state.phase==='finished'){
+    if(!newStage)return;
     round.textContent='🎉 Eindstand 🎉';
     prompt.textContent='Gefeliciteerd aan onze winnaars!';
+    instruction.textContent='';countdown.textContent='';
     podium.hidden=false;
     state.leaderboard.slice(0,3).forEach((player,index)=>{
       const item=document.createElement('li');
@@ -62,16 +76,39 @@ function render(state){
     return;
   }
   podium.hidden=true;
-  if(!q){round.textContent='Maak je klaar…';prompt.textContent='Scan de QR-code en doe mee!';return}
-  round.textContent=`Vraag ${state.index+1} van ${state.total}`;
-  prompt.textContent=q.prompt;
-  (q.choices||[]).forEach((choice,index)=>{
-    const item=document.createElement('div');
-    item.className='tv-choice';
-    item.textContent=`${String.fromCharCode(65+index)}. ${choice}`;
-    choices.append(item);
-  });
-  showMedia(q);
+  if(!q){
+    if(newStage){round.textContent='Maak je klaar…';prompt.textContent='Welkom bij de Familie Kerstquiz!';instruction.textContent='';countdown.textContent='';results.hidden=true;correctAnswer.hidden=true}
+    return;
+  }
+  if(newStage){
+    round.textContent=`Vraag ${state.index+1} van ${state.total}`;
+    prompt.textContent=q.prompt;
+    instruction.textContent=q.instruction||'';
+    (q.choices||[]).forEach((choice,index)=>{
+      const item=document.createElement('div');
+      item.className='tv-choice';
+      item.textContent=`${String.fromCharCode(65+index)}. ${choice}`;
+      choices.append(item);
+    });
+    showMedia(q);
+  }
+  if(state.phase==='answering'){
+    countdown.textContent=`${state.seconds_remaining} seconden`;
+    countdown.classList.toggle('urgent',state.seconds_remaining<=10);
+  }else if(state.phase==='reveal'&&newStage){
+    round.textContent='🎉 Antwoorden binnen — uitslag 🎉';
+    countdown.textContent='';
+    instruction.textContent='';
+    correctAnswer.hidden=false;
+    correctAnswer.textContent=`Het goede antwoord: ${state.correct_answer}`;
+    results.hidden=false;
+    state.results.forEach(result=>{
+      const item=document.createElement('li');
+      const outcome=!result.answered?'⏱️ Geen antwoord':result.correct?`✅ Goed! +${result.points} punten`:'❌ Fout';
+      item.textContent=`${result.avatar} ${result.name} — ${outcome}`;
+      results.append(item);
+    });
+  }
 }
 async function refresh(){
   try{const response=await fetch('/api/screen-state');render(await response.json())}
@@ -87,7 +124,7 @@ async function loadJoinQr(){
   }catch(error){document.querySelector('#join-url').textContent='QR-code niet beschikbaar'}
 }
 loadJoinQr();
-refresh();setInterval(refresh,2000);
+refresh();setInterval(refresh,1000);
 </script>
 </body>
 </html>
