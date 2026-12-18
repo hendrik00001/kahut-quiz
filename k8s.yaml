@@ -3,7 +3,8 @@ kind: Deployment
 metadata:
   name: kerstquiz
 spec:
-  replicas: 2
+  # Een replica is nodig zolang de quizstatus in procesgeheugen staat.
+  replicas: 1
   selector:
     matchLabels:
       app: kerstquiz
