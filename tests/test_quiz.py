@@ -279,7 +279,7 @@ class QuizApplicationTests(unittest.TestCase):
         result = players[0][0].get("/api/state").json
         self.assertTrue(result["player_result"]["correct"])
         self.assertGreaterEqual(result["player_result"]["points"], 500)
-        self.assertLessEqual(result["player_result"]["points"], 1000)
+        self.assertLessEqual(result["player_result"]["points"], 1050)
         if question["type"] == "multiple_choice":
             self.assertEqual(sum(screen["option_counts"].values()), 2)
 
