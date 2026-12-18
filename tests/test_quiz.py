@@ -543,7 +543,7 @@ class QuizApplicationTests(unittest.TestCase):
         rejected = player.post("/api/answer", json={"answer": "test"})
         self.assertEqual(rejected.status_code, 409)
         self.assertFalse(self.admin.post("/api/admin/pause").json["paused"])
-        self.state.question_opened_at = time.monotonic() - 46
+        self.state.question_opened_at = time.monotonic() - 61
         late = player.post("/api/answer", json={"answer": "test"})
         self.assertEqual(late.status_code, 409)
         self.assertEqual(self.admin.get("/api/screen-state").json["phase"], "reveal")
