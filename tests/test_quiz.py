@@ -376,13 +376,33 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertEqual(screen_state["lobby_players"][0]["name"], "Henk")
 
         client = self.app.test_client()
+        home_page = client.get("/").get_data(as_text=True)
         admin_page = client.get("/quizmaster").get_data(as_text=True)
         phone_page = client.get("/join").get_data(as_text=True)
         tv_page = client.get("/screen").get_data(as_text=True)
+        self.assertIn(
+            "Glühwein erbij, telefoons in de aanslag: "
+            "tijd voor de enige echte kerststrijd!",
+            home_page,
+        )
+        self.assertIn('href="/quizmaster"', home_page)
+        self.assertIn('href="/screen"', home_page)
+        self.assertNotIn("Meedoen", home_page)
+        self.assertNotIn('href="/join"', home_page)
+        self.assertNotIn("🎄", home_page)
+        self.assertNotIn("🔴", home_page)
+        self.assertNotIn("🟡", home_page)
+        self.assertNotIn("🟢", home_page)
         self.assertIn('id="next-button"', admin_page)
         self.assertNotIn("start-sound", phone_page)
         self.assertNotIn("← Startscherm", phone_page)
         self.assertIn('id="question-prompt"', phone_page)
+        self.assertIn('class="snowfield"', home_page)
+        self.assertIn('class="snowfield"', tv_page)
+        self.assertNotIn("Welkom", tv_page)
+        self.assertNotIn("Maak je klaar", tv_page)
+        self.assertIn("toggleIntroMusic()", tv_page)
+        self.assertNotIn("intro-scene", tv_page)
         self.assertIn('id="lobby-roster"', tv_page)
         self.assertIn('id="participants-list"', admin_page)
         self.assertNotIn('href="/"', admin_page)

@@ -1,32 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
-  <title id="title">Kersthuis op een heuvel</title>
-  <desc id="desc">Een warm verlicht huis op een besneeuwde heuvel, met kerstbomen en vallende sneeuw.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title desc">
+  <title id="title">Winteravond op de Lindenheuvel in Arnhem</title>
+  <desc id="desc">Een knus verlicht huisje staat boven op een besneeuwde heuvel onder een stralende kerstster en een vallende ster.</desc>
   <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102d3a"/><stop offset="1" stop-color="#347168"/></linearGradient>
-    <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#c6e4d7"/></linearGradient>
-    <filter id="glow"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="night-sky" x2="0" y2="1">
+      <stop stop-color="#07142b"/>
+      <stop offset=".58" stop-color="#142d4a"/>
+      <stop offset="1" stop-color="#3b5f78"/>
+    </linearGradient>
+    <radialGradient id="horizon-glow">
+      <stop stop-color="#f6c982" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#f6c982" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="snow-hill" x2="0" y2="1">
+      <stop stop-color="#fffdf7"/>
+      <stop offset=".52" stop-color="#dbe9f2"/>
+      <stop offset="1" stop-color="#a9c5d8"/>
+    </linearGradient>
+    <linearGradient id="meteor-trail" x1="1" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff4ba"/>
+      <stop offset=".35" stop-color="#f8d98b" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#a6c8ed" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="star-glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="window-glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
-  <rect width="1200" height="430" rx="34" fill="url(#sky)"/>
-  <circle cx="1000" cy="82" r="37" fill="#ffe8ae" opacity=".92"/>
-  <g fill="#fff8dd"><circle cx="130" cy="72" r="3"/><circle cx="287" cy="104" r="2"/><circle cx="494" cy="58" r="3"/><circle cx="782" cy="92" r="2"/><circle cx="1092" cy="156" r="3"/></g>
-  <path fill="#d5e9d8" d="M0 318Q600 70 1200 318V430H0Z"/>
-  <path fill="url(#snow)" d="M0 355Q600 145 1200 355V430H0Z"/>
-  <g fill="#17463d" stroke="#10372f" stroke-width="5"><path d="M119 341l63-154 63 154h-38l49 58H107l49-58z"/><path d="M956 337l66-166 67 166h-42l51 62H944l52-62z"/><path d="M818 365l45-111 46 111h-31l39 44H809l38-44z"/></g>
-  <g transform="translate(42 0)">
-    <path fill="#a8473e" stroke="#713533" stroke-width="7" d="M393 267l164-127 168 127v137H393z"/>
-    <path fill="#f7e7c2" stroke="#713533" stroke-width="7" d="M369 270l188-148 192 148-23 23-169-126-165 126z"/>
-    <path fill="#694843" d="M529 320h66v84h-66z"/>
-    <g fill="#ffd96d" filter="url(#glow)"><rect x="435" y="300" width="56" height="52" rx="7"/><rect x="629" y="300" width="56" height="52" rx="7"/></g>
-    <g stroke="#8d5b3e" stroke-width="5"><path d="M463 300v52m-28-26h56m166-26v52m-28-26h56"/></g>
-    <path fill="#75413b" d="M676 166h35v64h-35z"/>
-    <path d="M694 160q-21-19 4-36t-4-31" fill="none" stroke="#f7f4e9" stroke-width="11" stroke-linecap="round" class="smoke"/>
-    <path fill="#f6ce70" d="M548 113l10-29 10 29z"/>
+  <rect width="1920" height="1080" fill="url(#night-sky)"/>
+  <ellipse cx="980" cy="550" rx="780" ry="250" fill="url(#horizon-glow)"/>
+
+  <g fill="#f9f4e5">
+    <circle cx="360" cy="185" r="2.5"/><circle cx="520" cy="260" r="2"/>
+    <circle cx="690" cy="125" r="3"/><circle cx="855" cy="220" r="2"/>
+    <circle cx="1125" cy="170" r="2.5"/><circle cx="1300" cy="285" r="2"/>
+    <circle cx="1455" cy="105" r="2.5"/><circle cx="1745" cy="330" r="2"/>
+    <circle cx="225" cy="340" r="2"/><circle cx="1030" cy="315" r="1.8"/>
   </g>
-  <g fill="#fff" opacity=".9" class="snowflakes"><circle cx="312" cy="192" r="5"/><circle cx="779" cy="175" r="5"/><circle cx="866" cy="244" r="4"/><circle cx="251" cy="282" r="4"/><circle cx="730" cy="112" r="4"/></g>
-  <style>
-    .smoke{animation:drift 3s ease-in-out infinite alternate;transform-origin:690px 150px}
-    .snowflakes{animation:fall 5s linear infinite alternate}
-    @keyframes drift{to{transform:translate(8px,-9px);opacity:.45}}
-    @keyframes fall{to{transform:translateY(35px)}}
-  </style>
+  <g transform="translate(190 170)" filter="url(#star-glow)">
+    <circle r="55" fill="#ffe18b" opacity=".12"/>
+    <path d="M0-74 12-15 69 0 12 13 0 74-12 13-69 0-12-15Z" fill="#fff1b0"/>
+    <path d="m0-45 8 37 37 8-37 8-8 37-8-37-37-8 37-8Z" fill="#fffdf2"/>
+    <circle r="10" fill="#fffef5"/>
+  </g>
+  <g class="falling-star" transform="translate(1655 165) rotate(24)">
+    <path d="M-225 0 0 0" fill="none" stroke="url(#meteor-trail)" stroke-width="14" stroke-linecap="round"/>
+    <path d="M-170 0 0 0" fill="none" stroke="#fff1c1" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+    <path d="m0-14 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#fffbe7" filter="url(#star-glow)"/>
+  </g>
+
+  <path d="M0 720 170 655 310 690 490 600 640 656 805 570 965 615 1135 565 1290 650 1450 590 1605 670 1760 600 1920 675V1080H0Z" fill="#354d69"/>
+  <g fill="#142b42">
+    <path d="m128 774 58-142 58 142h-38l48 48H118l48-48z"/>
+    <path d="m387 726 48-118 49 118h-31l40 40h-115l40-40z"/>
+    <path d="m1530 760 66-164 66 164h-42l52 55h-152l52-55z"/>
+    <path d="m1770 775 48-120 49 120h-31l40 42h-116l40-42z"/>
+  </g>
+
+  <path d="M0 858c235-38 390-94 568-157 165-58 260-66 365-178 31-33 59-45 91-45 49 0 82 40 122 86 83 96 205 136 355 171 170 40 299 55 419 82v263H0Z" fill="#f4f7f6"/>
+  <path d="M0 921c260-35 435-116 605-164 148-42 235-60 328-171 31-37 60-55 94-55 44 0 83 52 117 90 91 103 220 141 365 178 165 42 289 58 411 92v189H0Z" fill="url(#snow-hill)"/>
+  <path d="M0 977c230-24 409-74 584-121 185-50 267-45 361-158 32-39 52-56 83-56 35 0 62 37 103 79 103 106 216 143 390 184 154 36 283 50 399 76v99H0Z" fill="#fffdf8" opacity=".78"/>
+
+  <g fill="#edf6fb" opacity=".85">
+    <path d="M60 960c120-38 202-45 315-59-89 27-189 52-315 59Z"/>
+    <path d="M1210 824c124 63 283 83 429 110-157-13-325-31-429-110Z"/>
+    <path d="M450 1020c155-55 252-70 373-82-133 41-240 68-373 82Z"/>
+  </g>
+
+  <g class="cabin" transform="translate(815 325)">
+    <ellipse cx="150" cy="245" rx="218" ry="32" fill="#f8fbfc"/>
+    <path d="M14 111 150 18l137 93v132H14Z" fill="#743d43" stroke="#4d303c" stroke-width="9"/>
+    <path d="m-5 112 155-111 158 111-17 25L150 34 12 137Z" fill="#e5d7c6" stroke="#604047" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M112 159h77v84h-77Z" fill="#4a3035"/>
+    <circle cx="72" cy="163" r="34" fill="#ffc85e" opacity=".62" filter="url(#window-glow)"/>
+    <circle cx="228" cy="163" r="34" fill="#ffc85e" opacity=".62" filter="url(#window-glow)"/>
+    <rect x="48" y="139" width="48" height="52" rx="5" fill="#ffd875" stroke="#f5e6bd" stroke-width="6"/>
+    <rect x="204" y="139" width="48" height="52" rx="5" fill="#ffd875" stroke="#f5e6bd" stroke-width="6"/>
+    <path d="M72 141v48m-22-24h44m134-24v48m-22-24h44" stroke="#875648" stroke-width="5"/>
+    <path d="M233 50h34v48h-34Z" fill="#49333a"/>
+    <path d="M250 45c-18-22 20-25 2-48" fill="none" stroke="#e8f0f3" stroke-width="8" stroke-linecap="round" opacity=".65"/>
+    <path d="M141 4 150-22 160 4Z" fill="#f4d479"/>
+    <path d="M-18 243h337" stroke="#d7e5ee" stroke-width="12" stroke-linecap="round"/>
+  </g>
+
+  <g fill="#203d50">
+    <path d="m232 922 62-151 62 151h-39l49 57H222l49-57z"/>
+    <path d="m485 878 43-106 43 106h-28l35 40h-100l35-40z"/>
+    <path d="m1370 887 57-139 57 139h-36l45 52h-132l45-52z"/>
+    <path d="m1660 944 68-165 68 165h-43l53 61h-156l53-61z"/>
+  </g>
+  <g fill="#fff" opacity=".9">
+    <circle cx="290" cy="525" r="4"/><circle cx="558" cy="420" r="3"/>
+    <circle cx="1325" cy="398" r="4"/><circle cx="1512" cy="505" r="3"/>
+    <circle cx="715" cy="548" r="3"/><circle cx="1105" cy="370" r="3"/>
+  </g>
 </svg>

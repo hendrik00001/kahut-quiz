@@ -23,7 +23,8 @@ moeten op hetzelfde wifi-netwerk zitten. De quiz gebruikt geen Kahoot-account.
 
 ### Schermen en rollen
 
-- **Startscherm (`/`)**: algemene ingangen naar deelnemers, quizmaster en tv.
+- **Startscherm (`/`)**: de Lindenheuvel in winteravondlicht met de ingangen
+  **Quizmaster** en **Tv-scherm**.
 - **Tv-scherm (`/screen`)**: toont QR-code en lobby. Tijdens de quiz staan hier de
   volledige vraag, instructie, afbeelding/video/muziek, timer en antwoordvoortgang.
   Na een vraag verschijnen het juiste antwoord, stemmen per keuze en de uitslag. Aan

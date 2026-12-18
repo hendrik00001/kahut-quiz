@@ -7,15 +7,19 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="tv-body">
+  <div class="winter-background" aria-hidden="true"></div>
+  <div class="snowfield" aria-hidden="true">
+    <span>❄</span><span>✦</span><span>❄</span><span>✧</span><span>❄</span>
+    <span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span>
+  </div>
   <main class="tv" id="tv">
-    <img id="intro-scene" class="tv-intro-scene" src="/static/images/winterheuvel.svg" alt="Sneeuwheuvel met een verlicht huis en kerstbomen">
-    <div id="intro-player-wrap" class="tv-intro-player" hidden><div id="youtube-player"></div></div>
+    <div id="intro-player-wrap" class="tv-intro-player"><div id="youtube-player"></div></div>
     <button id="intro-music-button" class="intro-music-button" type="button" onclick="toggleIntroMusic()">▶ Speel willekeurige kerstmuziek</button>
     <p id="intro-music-note" class="media-note" role="status" hidden></p>
     <h1 id="title">{{ title }}</h1>
     <p id="round" class="tv-round"></p>
     <p id="instruction" class="tv-instruction"></p>
-    <h2 id="prompt">Welkom bij de kerstquiz!</h2>
+    <h2 id="prompt"></h2>
     <p id="countdown" class="tv-countdown" aria-live="off"></p>
     <p id="answer-progress" class="answer-progress" hidden></p>
     <section id="join-panel" class="tv-join">
@@ -146,9 +150,7 @@ function render(state){
   const correctAnswer=document.querySelector('#correct-answer');
   const joinPanel=document.querySelector('#join-panel');
   const lobbyRoster=document.querySelector('#lobby-roster');
-  const introScene=document.querySelector('#intro-scene');
   const introButton=document.querySelector('#intro-music-button');
-  introScene.hidden=state.phase!=='lobby';
   const introPlayer=document.querySelector('#intro-player-wrap');
   introPlayer.hidden=state.phase!=='lobby';
   introButton.hidden=state.phase!=='lobby';
@@ -206,7 +208,7 @@ function render(state){
   podium.hidden=true;
   if(!q){
     main.dataset.mediaSignature='';
-    if(newStage){round.textContent='Maak je klaar…';prompt.textContent='Welkom!';instruction.textContent='';countdown.textContent='';results.hidden=true;correctAnswer.hidden=true}
+    if(newStage){round.textContent='';prompt.textContent='';instruction.textContent='';countdown.textContent='';results.hidden=true;correctAnswer.hidden=true}
     return;
   }
   if(newStage){
