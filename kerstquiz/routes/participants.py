@@ -8,6 +8,7 @@ from flask import Flask, jsonify, render_template, session
 
 from kerstquiz.routes.common import (
     PLAYER_AVATAR_IDS,
+    PLAYER_AVATAR_LABELS,
     PLAYER_AVATARS,
     current_phase,
     request_payload,
@@ -23,7 +24,10 @@ def register_participant_routes(app: Flask, state: QuizState) -> None:
     @app.get("/join")
     def join_page():
         return render_template(
-            "join.html", avatars=PLAYER_AVATARS, title=state.quiz["title"]
+            "join.html",
+            avatars=PLAYER_AVATARS,
+            avatar_labels=PLAYER_AVATAR_LABELS,
+            title=state.quiz["title"],
         )
 
     @app.get("/api/avatars")
@@ -32,7 +36,11 @@ def register_participant_routes(app: Flask, state: QuizState) -> None:
             in_use = {player["avatar"] for player in state.players.values()}
             return jsonify(
                 avatars=[
-                    {"id": avatar, "available": avatar not in in_use}
+                    {
+                        "id": avatar,
+                        "label": PLAYER_AVATAR_LABELS[avatar],
+                        "available": avatar not in in_use,
+                    }
                     for avatar in PLAYER_AVATARS
                 ]
             )
@@ -171,4 +179,4 @@ def register_participant_routes(app: Flask, state: QuizState) -> None:
                 "difference": scored.difference,
             }
             state.maybe_reveal()
-        return jsonify(ok=True)
+        return jsonify(ok=True, correct=scored.correct)

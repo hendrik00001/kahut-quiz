@@ -9,7 +9,46 @@ from flask import request
 
 from kerstquiz.state import QuizState
 
-PLAYER_AVATARS = ("leo", "noor", "oma", "opa", "pippa", "sam", "tess", "yuki")
+PLAYER_AVATARS = (
+    "leo",
+    "noor",
+    "oma",
+    "opa",
+    "pippa",
+    "sam",
+    "tess",
+    "yuki",
+    "santa",
+    "reindeer",
+    "snowman",
+    "penguin",
+    "elf",
+    "gingerbread",
+    "polar_bear",
+    "snow_owl",
+    "nutcracker",
+    "winter_fox",
+)
+PLAYER_AVATAR_LABELS = {
+    "leo": "Leo",
+    "noor": "Noor",
+    "oma": "Oma",
+    "opa": "Opa",
+    "pippa": "Pippa",
+    "sam": "Sam",
+    "tess": "Tess",
+    "yuki": "Yuki",
+    "santa": "Kerstman",
+    "reindeer": "Rendier",
+    "snowman": "Sneeuwpop",
+    "penguin": "Pinguïn",
+    "elf": "Elf",
+    "gingerbread": "Peperkoek",
+    "polar_bear": "IJsbeer",
+    "snow_owl": "Kerstuil",
+    "nutcracker": "Notenkraker",
+    "winter_fox": "Wintervos",
+}
 PLAYER_AVATAR_IDS = set(PLAYER_AVATARS)
 
 

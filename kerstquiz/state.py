@@ -56,7 +56,7 @@ class QuizState:
         return max(0, math.ceil(duration - elapsed))
 
     def speed_multiplier(self) -> float:
-        """Return a multiplier between 0.5 and 1 based on answer speed."""
+        """Return a multiplier between 0.3 and 1 based on answer speed."""
         if self.question_opened_at is None:
             return 0.5
         question = self.quiz["questions"][self.question_index]
@@ -67,7 +67,7 @@ class QuizState:
             else time.monotonic()
         )
         remaining = max(0.0, duration - (now - self.question_opened_at))
-        return 0.5 + 0.5 * remaining / duration
+        return 0.3 + 0.7 * remaining / duration
 
     def answers_received(self, active_only: bool = False) -> int:
         if not 0 <= self.question_index < len(self.quiz["questions"]):
@@ -234,6 +234,7 @@ class QuizState:
             "image_url",
             "image_credit",
             "image_link",
+            "offline_melody",
         ):
             question.pop(field, None)
         return question

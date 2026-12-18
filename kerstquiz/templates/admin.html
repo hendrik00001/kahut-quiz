@@ -6,7 +6,7 @@
   <title>Quizmaster – {{ title }}</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body class="admin-body">
   <main>
     <h1>🎄 Quizmaster: {{ title }}</h1>
     <section id="login">
@@ -140,15 +140,16 @@ function renderStatus(data) {
   const newGameButton = document.querySelector('#new-game-button');
   start.hidden = data.phase !== 'lobby';
   start.disabled = data.phase === 'lobby' && data.player_count === 0;
-  next.hidden = data.phase !== 'reveal';
-  next.disabled = false;
+  const timerExpired = data.phase === 'answering' && data.seconds_remaining <= 0;
+  const canAdvance = data.phase === 'reveal' || timerExpired;
+  next.hidden = !canAdvance;
+  next.disabled = !canAdvance;
   pause.hidden = !['answering', 'paused'].includes(data.phase);
   pause.textContent = data.phase === 'paused' ? 'Hervatten' : 'Pauzeren';
   finish.hidden = data.phase === 'lobby' || data.phase === 'finished';
   newGameButton.hidden = data.phase !== 'finished';
   finish.disabled = !['answering', 'paused', 'reveal'].includes(data.phase);
   pause.disabled = !['answering', 'paused'].includes(data.phase);
-  next.disabled = data.phase !== 'reveal';
   newGameButton.disabled = data.phase !== 'finished';
 
   let statusText = data.player_count

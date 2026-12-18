@@ -173,14 +173,19 @@ def validate_bank(quiz: dict) -> None:
                     message = f"Vraag {question['id']} heeft een ongeldige {label}."
                     raise ValueError(message)
             image_url = question.get("image_url")
-            parsed_image = urlparse(image_url) if isinstance(image_url, str) else None
-            if (
-                parsed_image is None
-                or parsed_image.scheme != "https"
-                or not parsed_image.netloc
-            ):
-                message = f"Vraag {question['id']} heeft geen geldige HTTPS-afbeelding."
-                raise ValueError(message)
+            if image_url is not None:
+                parsed_image = (
+                    urlparse(image_url) if isinstance(image_url, str) else None
+                )
+                if (
+                    parsed_image is None
+                    or parsed_image.scheme != "https"
+                    or not parsed_image.netloc
+                ):
+                    message = (
+                        f"Vraag {question['id']} heeft geen geldige HTTPS-afbeelding."
+                    )
+                    raise ValueError(message)
         elif question.get("type") == "estimate":
             if isinstance(question.get("answer"), bool) or not isinstance(
                 question.get("answer"), (int, float)
@@ -216,6 +221,10 @@ def validate_bank(quiz: dict) -> None:
             if question.get(field) is not None and not isinstance(question[field], str):
                 message = f"Vraag {question['id']} heeft ongeldige {field}-tekst."
                 raise ValueError(message)
+        if question.get("offline_melody") not in {None, "silent_night"}:
+            raise ValueError(
+                f"Vraag {question['id']} heeft een onbekende offline melodie."
+            )
         for field, folder in (
             ("image", "images"),
             ("video", "videos"),
@@ -283,7 +292,13 @@ def select_game(quiz: dict, count: int = QUESTIONS_PER_GAME) -> dict:
     add_one([question for question in available if question["type"] == "location"])
     add_one([question for question in available if question["type"] == "map_guess"])
     add_one([question for question in available if question["type"] == "estimate"])
-    add_one([question for question in available if question.get("deezer_query")])
+    add_one(
+        [
+            question
+            for question in available
+            if question.get("deezer_query") or question.get("offline_melody")
+        ]
+    )
     add_one([question for question in available if question.get("image")])
 
     categories = list(
@@ -308,14 +323,19 @@ def select_game(quiz: dict, count: int = QUESTIONS_PER_GAME) -> dict:
         "location": any(item["type"] == "location" for item in selected),
         "map_guess": any(item["type"] == "map_guess" for item in selected),
     }
-    has_music = any(item.get("deezer_query") for item in selected)
+    has_music = any(
+        item.get("deezer_query") or item.get("offline_melody") for item in selected
+    )
     remaining = [
         question
         for question in available
         if question not in selected
         and not (reserved_types["location"] and question["type"] == "location")
         and not (reserved_types["map_guess"] and question["type"] == "map_guess")
-        and not (has_music and question.get("deezer_query"))
+        and not (
+            has_music
+            and (question.get("deezer_query") or question.get("offline_melody"))
+        )
     ]
     selected.extend(random.sample(remaining, count - len(selected)))
     random.shuffle(selected)

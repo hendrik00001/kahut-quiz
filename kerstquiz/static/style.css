@@ -14,16 +14,16 @@
 #login-feedback:empty,#join-error:empty,#admin-feedback:empty{display:none}
 .tv-intro-scene{display:block;width:min(760px,88vw);max-height:34vh;object-fit:cover;border-radius:26px;margin:0 auto 1vh;box-shadow:0 12px 40px #061b16aa}
 .intro-music-button{background:#f2c879;color:#102b22;font-weight:800;margin:0 auto 1.5vh}
-.admin-dashboard,body:has(#controls){max-width:900px}
-body:has(#controls)>main{max-width:900px;margin:2vh auto;padding:clamp(16px,3vw,30px)}
-body:has(#controls) h1{font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.15;margin:.3em 0}
-body:has(#controls) section{margin:14px 0}
-body:has(#controls) .row{gap:4px}
-body:has(#controls) .row button{margin:4px;padding:12px 16px}
-body:has(#controls) #now{min-height:1.5em;margin:8px}
-body:has(#controls) #scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 14px;padding-left:28px}
-body:has(#controls) #scores li{padding:3px}
-@media(max-width:600px){.tv-intro-scene{width:94vw;max-height:28vh;border-radius:16px}body:has(#controls)>main{padding:16px}body:has(#controls) .row button{font-size:.98rem;padding:11px 13px}}
+.admin-dashboard,.admin-body{max-width:1500px}
+.admin-body>main{max-width:1500px;margin:2vh auto;padding:clamp(16px,3vw,30px)}
+.admin-body h1{line-height:1.15;margin:.3em 0}
+.admin-body section{margin:14px 0}
+.admin-body .row{gap:4px}
+.admin-body .row button{margin:4px;padding:12px 16px}
+.admin-body #now{min-height:1.5em;margin:8px}
+.admin-body #scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 14px;padding-left:28px}
+.admin-body #scores li{padding:3px}
+@media(max-width:600px){.tv-intro-scene{width:94vw;max-height:28vh;border-radius:16px}.admin-body>main{padding:16px}}
 /* TV roster and audio status. */
 .lobby-roster{width:min(720px,94%);margin:14px auto;padding:10px 18px;border:1px solid #ffffff30;border-radius:20px;background:#082a22aa}
 .lobby-roster h2{font-size:clamp(1.35rem,2.4vw,2rem);margin:.35em}
@@ -97,4 +97,40 @@ body:has(#controls) #scores li{padding:3px}
   .lobby-roster{bottom:2%;width:92%;max-height:20vh}
   .tv-join img{width:clamp(125px,22vh,175px)}
   .intro-music-button{right:4%;bottom:4%;font-size:.72rem}
+}
+.feedback.correct{background:#218838;color:#fff}
+.feedback.incorrect{background:#b52936;color:#fff}
+.tv-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv-choice{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}
+.offline-melody-button{background:#f2c879;color:#102b22;font-weight:800}
+.avatar-list{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px}
+.avatar-choice{min-height:132px;padding:10px 6px}
+.avatar-choice img{width:78px;height:78px;object-fit:contain}
+.avatar-choice .avatar-name{font-size:1rem;font-weight:800;color:#fff4db}
+.avatar-choice .taken-label{font-size:.85rem}
+.admin-body{font-size:2rem}
+.admin-body main{width:min(94vw,1500px);max-width:1500px;margin:2vh auto;padding:clamp(20px,3vw,44px)}
+.admin-body h1{font-size:clamp(3rem,4vw,4rem);line-height:1.1;margin:.3em 0 .65em}
+.admin-body h2{font-size:2.5rem;line-height:1.2}
+.admin-body label{display:block;font-size:2.5rem;font-weight:750}
+.admin-body input{width:min(100%,560px);min-height:84px;padding:14px 18px;font-size:2.5rem}
+.admin-body button,.admin-body .button{min-height:92px;margin:6px;padding:20px 24px;font-size:clamp(2.4rem,2.7vw,3rem);line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.admin-body .row{gap:12px}
+.admin-body .row button{flex:1 1 280px;margin:0;padding:20px 24px;font-size:clamp(2.4rem,2.7vw,3rem)}
+.admin-body #status-button{flex-basis:100%}
+.admin-body #login-feedback,.admin-body #admin-feedback{font-size:1.9rem;line-height:1.3}
+.admin-body #now{margin:10px 0;font-size:2rem;line-height:1.35}
+.admin-body #scores{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 20px;font-size:1.8rem;line-height:1.25}
+.admin-body #scores li{padding:8px}
+.admin-body .admin-player-list{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.admin-body .admin-player-list li{min-height:92px;gap:12px;flex-wrap:wrap;padding:10px 14px}
+.admin-body .admin-player-list .avatar-mini{width:68px;height:68px;flex:0 0 68px}
+.admin-body .admin-player-list li span{min-width:180px;font-size:1.9rem}
+.admin-body .connection{font-size:1.5rem}
+.admin-body .remove-player-button{width:56px;height:56px;flex:0 0 56px;font-size:2.3rem}
+@media(max-width:700px){
+  .tv-choices{grid-template-columns:1fr}
+  .admin-body main{width:100%;margin:0 auto}
+  .admin-body .row button{flex-basis:100%}
+  .admin-body .admin-player-list{grid-template-columns:minmax(0,1fr)}
 }

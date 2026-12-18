@@ -15,8 +15,9 @@
       <h2>Kies je avatar</h2>
       <div id="avatar-list" class="avatar-list" aria-label="Beschikbare portretten">
         {% for avatar in avatars %}
-        <button class="avatar-choice" type="button" data-avatar="{{ avatar }}" aria-label="Portret {{ loop.index }}" aria-pressed="false">
+        <button class="avatar-choice" type="button" data-avatar="{{ avatar }}" aria-label="Portret {{ avatar_labels[avatar] }}" aria-pressed="false">
           <img src="/static/avatars/{{ avatar }}.svg" alt="">
+          <span class="avatar-name">{{ avatar_labels[avatar] }}</span>
           <small class="taken-label" hidden>Bezet</small>
         </button>
         {% endfor %}
@@ -41,6 +42,7 @@
 <script>
 let selectedAvatar=null;
 let refreshing=false;
+let answerFeedback=null;
 
 function savedPlayerId(){try{return localStorage.getItem('kerstquiz-player-id')}catch(error){return null}}
 function savePlayerId(playerId){try{localStorage.setItem('kerstquiz-player-id',playerId)}catch(error){}}
@@ -118,7 +120,9 @@ async function send(answer){
       status.className='feedback error';status.textContent=`⚠️ ${data.error||'Antwoord niet verstuurd.'}`;
       controls.forEach(control=>control.disabled=false);return;
     }
-    status.className='feedback success';status.textContent='✅ Antwoord ontvangen! Wacht op de rest…';
+    answerFeedback=data.correct;
+    status.className=data.correct?'feedback correct':'feedback incorrect';
+    status.textContent=data.correct?'✓ Goed!':'✗ Helaas, fout!';
     refresh();
   }catch(error){
     status.className='feedback error';status.textContent='⚠️ Verbinding controleren…';
@@ -209,6 +213,7 @@ async function refresh(){
     }
     const questionId=data.question?.id||'';
     if(area.dataset.questionId!==questionId){
+      answerFeedback=null;
       if(window.destroyMapQuestion)window.destroyMapQuestion();
       area.replaceChildren();area.dataset.questionId=questionId;
       area.dataset.mapSelected='false';
@@ -237,7 +242,14 @@ async function refresh(){
       const needsMapPoint=control.classList.contains('map-submit')&&area.dataset.mapSelected!=='true';
       control.disabled=data.phase==='paused'||data.answered||needsMapPoint;
     });
-    if(data.answered){status.className='feedback success';status.textContent='✅ Antwoord ontvangen! Wacht op de rest…'}
+    if(data.answered){
+      if(answerFeedback===null){
+        status.className='feedback success';status.textContent='✅ Antwoord ontvangen! Wacht op de rest…';
+      }else{
+        status.className=answerFeedback?'feedback correct':'feedback incorrect';
+        status.textContent=answerFeedback?'✓ Goed!':'✗ Helaas, fout!';
+      }
+    }
     else if(data.phase==='paused'){status.className='feedback';status.textContent='Quiz gepauzeerd. Wacht even.'}
     else{status.textContent='';status.className='feedback'}
   }finally{

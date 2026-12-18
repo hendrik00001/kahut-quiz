@@ -16,6 +16,7 @@ from kerstquiz.config import load_quiz
 from kerstquiz.deezer import refresh_previews
 from kerstquiz.logging_setup import configure_logging
 from kerstquiz.question_bank import select_game, validate_bank
+from kerstquiz.scoring import score_answer
 
 
 class QuizApplicationTests(unittest.TestCase):
@@ -65,7 +66,10 @@ class QuizApplicationTests(unittest.TestCase):
     def test_bank_has_valid_questions_and_rotates(self) -> None:
         quiz = load_quiz()
         validate_bank(quiz)
-        self.assertEqual(len(quiz["questions"]), 93)
+        self.assertEqual(len(quiz["questions"]), 97)
+        self.assertEqual(
+            sum(question["type"] == "map_guess" for question in quiz["questions"]), 5
+        )
 
         previous_games = []
         for _ in range(4):
@@ -78,7 +82,12 @@ class QuizApplicationTests(unittest.TestCase):
                 self.assertTrue(
                     any(q["type"] == "map_guess" for q in selected["questions"])
                 )
-            self.assertTrue(any(q.get("deezer_query") for q in selected["questions"]))
+            self.assertTrue(
+                any(
+                    q.get("deezer_query") or q.get("offline_melody")
+                    for q in selected["questions"]
+                )
+            )
             self.assertTrue(all(question_ids.isdisjoint(old) for old in previous_games))
             previous_games.append(question_ids)
 
@@ -178,8 +187,12 @@ class QuizApplicationTests(unittest.TestCase):
             )
             self.assertEqual(response.status_code, 200)
         choices = self.app.test_client().get("/api/avatars").json["avatars"]
+        self.assertEqual(len(choices), 18)
+        self.assertTrue(all(choice["label"] for choice in choices))
         self.assertTrue(all(not avatar["available"] for avatar in choices))
         page = self.app.test_client().get("/join").get_data(as_text=True)
+        self.assertIn("Kerstman", page)
+        self.assertIn("Wintervos", page)
         self.assertIn('id="avatar-capacity-note"', page)
         self.assertIn("Vraag de quizmaster iemand uit het spel te halen", page)
 
@@ -219,11 +232,20 @@ class QuizApplicationTests(unittest.TestCase):
         players = [self.add_player("Henk", "leo"), self.add_player("Oma", "opa")]
         self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
         question = self.state.quiz["questions"][0]
-        correct = question["answer"]
+        correct = (
+            question["target"]
+            if question["type"] == "map_guess"
+            else question["answer"]
+        )
         if question["type"] == "multiple_choice":
             wrong = next(choice for choice in question["choices"] if choice != correct)
         elif question["type"] == "estimate":
             wrong = correct + question["tolerance"] * 2
+        elif question["type"] == "map_guess":
+            wrong = {
+                "latitude": question["target"]["latitude"] + 20,
+                "longitude": question["target"]["longitude"],
+            }
         else:
             wrong = next(
                 choice["label"]
@@ -240,18 +262,16 @@ class QuizApplicationTests(unittest.TestCase):
         if question["type"] == "multiple_choice":
             self.assertEqual(len(view["question"]["choices"]), 4)
 
-        self.assertEqual(
-            players[0][0].post("/api/answer", json={"answer": correct}).status_code,
-            200,
-        )
+        correct_response = players[0][0].post("/api/answer", json={"answer": correct})
+        self.assertEqual(correct_response.status_code, 200)
+        self.assertTrue(correct_response.json["correct"])
         self.assertEqual(
             players[0][0].post("/api/answer", json={"answer": wrong}).status_code,
             409,
         )
-        self.assertEqual(
-            players[1][0].post("/api/answer", json={"answer": wrong}).status_code,
-            200,
-        )
+        wrong_response = players[1][0].post("/api/answer", json={"answer": wrong})
+        self.assertEqual(wrong_response.status_code, 200)
+        self.assertFalse(wrong_response.json["correct"])
 
         screen = self.admin.get("/api/screen-state").json
         self.assertEqual(screen["phase"], "reveal")
@@ -351,6 +371,36 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertEqual(question["music_credit"], "Last Christmas — Wham!")
         self.assertEqual(question["deezer_link"], "https://www.deezer.com/track/1")
 
+    def test_listening_round_uses_offline_public_domain_melody(self) -> None:
+        question = next(
+            question
+            for question in load_quiz()["questions"]
+            if question["id"] == "q082"
+        )
+        self.assertEqual(question["answer"], "Stille Nacht")
+        self.assertEqual(question["offline_melody"], "silent_night")
+        self.assertNotIn("deezer_query", question)
+        page = self.app.test_client().get("/screen").get_data(as_text=True)
+        self.assertIn("playOfflineMelody()", page)
+
+    def test_speed_bonus_ranges_from_1000_to_300(self) -> None:
+        question = {
+            "id": "test-speed",
+            "type": "multiple_choice",
+            "time_limit": 40,
+            "answer": "Goed",
+            "choices": ["Goed", "Fout"],
+            "points": 1000,
+        }
+        self.state.quiz = {"title": "Test", "questions": [question]}
+        with patch("kerstquiz.state.time.monotonic", return_value=100.0):
+            self.state.start_question(0)
+        with patch("kerstquiz.state.time.monotonic", return_value=100.0):
+            self.assertEqual(self.state.speed_multiplier(), 1.0)
+        with patch("kerstquiz.state.time.monotonic", return_value=139.99):
+            self.assertAlmostEqual(self.state.speed_multiplier(), 0.300175)
+        self.assertEqual(score_answer(question, "Goed", 0.3).points, 300)
+
     def test_public_views_do_not_leak_answers_or_deezer_search_terms(self) -> None:
         music_question = next(
             question
@@ -418,7 +468,7 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertIn("Math.random()*maxStart", tv_page)
         self.assertIn("audioUnlocked=false", tv_page)
         self.assertIn("audioUnlocked=true", tv_page)
-        self.assertIn("q.music_url].join('|')", tv_page)
+        self.assertIn("q.music_url,q.offline_melody].join('|')", tv_page)
         self.assertNotIn("q.music_credit].join('|')", tv_page)
 
     def test_map_guess_scores_by_distance_and_does_not_leak_target(self) -> None:
@@ -488,6 +538,30 @@ class QuizApplicationTests(unittest.TestCase):
         late = player.post("/api/answer", json={"answer": "test"})
         self.assertEqual(late.status_code, 409)
         self.assertEqual(self.admin.get("/api/screen-state").json["phase"], "reveal")
+
+    def test_expired_timer_reveals_and_allows_next_question(self) -> None:
+        player, _player_id = self.add_player("Henk", "leo")
+        questions = [
+            question
+            for question in load_quiz()["questions"]
+            if question["type"] == "multiple_choice"
+        ][:2]
+        self.state.quiz = {"title": "Test", "questions": questions}
+        self.state.question_bank = self.state.quiz
+        self.state.game_prepared = True
+        self.assertEqual(self.admin.post("/api/admin/start").status_code, 200)
+
+        self.state.question_opened_at = (
+            time.monotonic() - questions[0]["time_limit"] - 1
+        )
+        status = self.admin.get("/api/admin/status")
+        self.assertEqual(status.json["phase"], "reveal")
+        self.assertEqual(status.json["seconds_remaining"], 0)
+
+        next_question = self.admin.post("/api/admin/next")
+        self.assertEqual(next_question.status_code, 200, next_question.json)
+        self.assertEqual(self.state.question_index, 1)
+        self.assertEqual(self.admin.get("/api/admin/status").json["phase"], "answering")
 
     def test_new_game_resets_scores_and_keeps_players(self) -> None:
         first, _player_id = self.add_player("Henk", "leo")

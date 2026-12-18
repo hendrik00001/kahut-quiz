@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#daf5ff"/><stop offset="1" stop-color="#769ed5"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="48" fill="url(#bg)" stroke="#fff1d2" stroke-width="3"/>
+  <text x="50" y="72" text-anchor="middle" font-size="63" font-family="Apple Color Emoji,Noto Color Emoji,sans-serif">🐻‍❄️</text>
+</svg>

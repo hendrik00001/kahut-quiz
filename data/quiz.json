@@ -1344,17 +1344,15 @@
       "type": "multiple_choice",
       "category": "Luisterronde",
       "prompt": "Welk kerstlied hoor je in dit fragment?",
-      "instruction": "Herken het liedje",
+      "instruction": "Herken het kerstliedje",
       "choices": [
-        "Jingle Bell Rock",
+        "Stille Nacht",
         "Let It Snow",
         "Feliz Navidad",
         "Rockin' Around the Christmas Tree"
       ],
-      "answer": "Jingle Bell Rock",
-      "deezer_query": "track:\"Jingle Bell Rock\" artist:\"Bobby Helms\"",
-      "deezer_title": "Jingle Bell Rock",
-      "deezer_artist": "Bobby Helms",
+      "answer": "Stille Nacht",
+      "offline_melody": "silent_night",
       "time_limit": 45
     },
     {
@@ -1668,6 +1666,70 @@
       "answer": "New York, Verenigde Staten",
       "maximum_distance_km": 6000,
       "correct_radius_km": 25,
+      "time_limit": 60
+    },
+    {
+      "id": "q094",
+      "type": "map_guess",
+      "category": "Arnhem",
+      "prompt": "Waar staat de Eusebiuskerk?",
+      "instruction": "Plaats een pin in Arnhem",
+      "map_region": "europe",
+      "target": {
+        "latitude": 51.9851,
+        "longitude": 5.9119
+      },
+      "answer": "Arnhem, Nederland",
+      "maximum_distance_km": 1000,
+      "correct_radius_km": 15,
+      "time_limit": 60
+    },
+    {
+      "id": "q095",
+      "type": "map_guess",
+      "category": "Nederland",
+      "prompt": "Waar staat de Erasmusbrug?",
+      "instruction": "Plaats een pin op de kaart",
+      "map_region": "europe",
+      "target": {
+        "latitude": 51.9094,
+        "longitude": 4.4872
+      },
+      "answer": "Rotterdam, Nederland",
+      "maximum_distance_km": 1500,
+      "correct_radius_km": 15,
+      "time_limit": 60
+    },
+    {
+      "id": "q096",
+      "type": "map_guess",
+      "category": "Wereldkaart",
+      "prompt": "Waar staat het Sydney Opera House?",
+      "instruction": "Plaats een pin in de juiste stad",
+      "map_region": "oceania",
+      "target": {
+        "latitude": -33.8568,
+        "longitude": 151.2153
+      },
+      "answer": "Sydney, Australië",
+      "maximum_distance_km": 8000,
+      "correct_radius_km": 30,
+      "time_limit": 60
+    },
+    {
+      "id": "q097",
+      "type": "map_guess",
+      "category": "Wereldkaart",
+      "prompt": "Waar staat het beeld Christus de Verlosser?",
+      "instruction": "Plaats een pin in de juiste stad",
+      "map_region": "south_america",
+      "target": {
+        "latitude": -22.9519,
+        "longitude": -43.2105
+      },
+      "answer": "Rio de Janeiro, Brazilië",
+      "maximum_distance_km": 6000,
+      "correct_radius_km": 30,
       "time_limit": 60
     }
   ]

@@ -41,22 +41,22 @@ moeten op hetzelfde wifi-netwerk zitten. De quiz gebruikt geen Kahoot-account.
 ### Aanmelden en spelen
 
 - Naam is verplicht, maximaal 24 tekens en niet hoofdlettergevoelig uniek. Een avatar
-  kan maar door één deelnemer tegelijk gebruikt worden. Er zijn acht avatars; als ze
+  kan maar door één deelnemer tegelijk gebruikt worden. Er zijn achttien avatars; als ze
   allemaal bezet zijn, vraag je de quizmaster iemand uit het spel te verwijderen.
 - Nieuwe deelnemers melden aan in de lobby of na afloop, niet tijdens een lopende quiz.
 - Deelnemers kunnen na een browserverversing terugkomen zolang de server draait. Naam,
   avatar, score en reeds ingestuurde antwoorden worden hersteld.
 - De quizmaster ziet deelnemers als verbonden/offline en kan iemand met **×** uit het
   spel halen. Naam en avatar komen dan vrij om opnieuw in te loggen.
-- Een antwoord wordt na de eerste tik vergrendeld. De telefoon bevestigt ontvangst,
-  maar onthult goed/fout pas nadat de ronde eindigt.
+- Een antwoord wordt na de eerste tik vergrendeld. De telefoon toont meteen groen
+  **Goed!** of rood **Helaas, fout!**; punten en tussenstand verschijnen na de ronde.
 - Als alle recent actieve deelnemers hebben geantwoord, stopt de ronde direct; anders
   loopt de timer af. Late antwoorden worden geweigerd.
 - De quizmaster kan pauzeren/hervatten. Na de uitslag klikt de quizmaster op
   **Volgende vraag**. **Quiz beëindigen** toont de eindstand en top drie. **Nieuw spel
   starten** reset scores en antwoorden, maar houdt aangemelde deelnemers.
-- Meerkeuze: goed antwoord levert op snelheid maximaal 1.000 punten (gewoonlijk
-  500–1.000); fout antwoord 0. Schat-, locatie- en kaartvragen geven meer punten bij
+- Meerkeuze: goed antwoord levert op snelheid maximaal 1.000 punten, lineair dalend
+  tot 300 vlak voor het einde van de timer; fout antwoord 0. Schat-, locatie- en kaartvragen geven meer punten bij
   een kleinere afwijking. De tv onthult de uitkomst centraal.
 
 ### Vraagtypen
@@ -68,7 +68,7 @@ moeten op hetzelfde wifi-netwerk zitten. De quiz gebruikt geen Kahoot-account.
 | `location` | Vraag en vier plaatsen | Vier knoppen | Afstand tussen plaatsen |
 | `map_guess` | Vraag en objectfoto | Kaartpin plaatsen | Afstand tot doelcoördinaten |
 
-De vragenbank bevat momenteel 93 vragen. Een spel kiest 20 vragen. Een lokale historie
+De vragenbank bevat momenteel 97 vragen, waaronder vijf kaartvragen. Een spel kiest 20 vragen. Een lokale historie
 voorkomt herhaling zolang er voldoende ongebruikte vragen over zijn.
 
 ## Benodigdheden en installatie
