@@ -232,7 +232,10 @@ class QuizApplicationTests(unittest.TestCase):
             )
 
         view = players[0][0].get("/api/state").json
-        self.assertNotIn("prompt", view["question"])
+        self.assertEqual(view["question"]["prompt"], question["prompt"])
+        self.assertEqual(
+            view["question"].get("instruction"), question.get("instruction")
+        )
         self.assertNotIn("answer", view["question"])
         if question["type"] == "multiple_choice":
             self.assertEqual(len(view["question"]["choices"]), 4)
@@ -297,7 +300,7 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertTrue(
             all(isinstance(place, str) for place in phone_question["choices"])
         )
-        self.assertNotIn("prompt", phone_question)
+        self.assertEqual(phone_question["prompt"], question["prompt"])
 
         self.assertEqual(
             london_player.post("/api/answer", json={"answer": "Londen"}).status_code,
@@ -365,7 +368,7 @@ class QuizApplicationTests(unittest.TestCase):
             self.assertNotIn("answer", public_question)
             self.assertNotIn("deezer_query", public_question)
             self.assertNotIn(music_question["deezer_title"], str(public_question))
-        self.assertNotIn("prompt", phone_question)
+        self.assertEqual(phone_question["prompt"], music_question["prompt"])
 
     def test_tv_lobby_includes_players_and_pages_have_logical_controls(self) -> None:
         self.add_player("Henk", "leo")
@@ -379,6 +382,7 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertIn('id="next-button"', admin_page)
         self.assertNotIn("start-sound", phone_page)
         self.assertNotIn("← Startscherm", phone_page)
+        self.assertIn('id="question-prompt"', phone_page)
         self.assertIn('id="lobby-roster"', tv_page)
         self.assertIn('id="participants-list"', admin_page)
         self.assertNotIn('href="/"', admin_page)

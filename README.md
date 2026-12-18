@@ -28,8 +28,9 @@ moeten op hetzelfde wifi-netwerk zitten. De quiz gebruikt geen Kahoot-account.
   volledige vraag, instructie, afbeelding/video/muziek, timer en antwoordvoortgang.
   Na een vraag verschijnen het juiste antwoord, stemmen per keuze en de uitslag. Aan
   het einde toont het scherm de top drie.
-- **Deelnemersscherm (`/join`)**: naam en beschikbaar avatar bij aanmelden; daarna
-  alleen de antwoordbediening, een wachtmelding en na de ronde de uitslag en plaats.
+- **Deelnemersscherm (`/join`)**: naam en beschikbaar avatar bij aanmelden; tijdens een
+  actieve vraag de volledige vraagtekst en instructie met de antwoordbediening; daarna
+  een wachtmelding en na de ronde de uitslag en plaats.
 - **Quizmaster (`/quizmaster`)**: pincodebeveiligd dashboard met openen tv-scherm,
   starten, pauzeren/hervatten, volgende vraag, beëindigen, spelers verwijderen en een
   nieuw spel klaarzetten.

@@ -219,13 +219,11 @@ class QuizState:
         return question
 
     def participant_question(self) -> dict | None:
-        """Return only the answer controls; the prompt belongs on the TV screen."""
+        """Return the participant-facing prompt and answer controls."""
         question = self.public_question()
         if question is None:
             return None
         for field in (
-            "prompt",
-            "instruction",
             "image",
             "video",
             "audio",
