@@ -51,28 +51,29 @@ body:has(#controls) #scores li{padding:3px}
 .media-note{background:#f2c879}
 .tv-countdown{font-size:clamp(1.6rem,4vw,3rem);font-weight:900}
 .tv-countdown.urgent{color:#ffdc76;text-shadow:0 0 16px #f45b52}
-.home-body,.tv-body{position:relative;isolation:isolate;min-height:100vh;height:100vh;overflow:hidden;background:#08152b}
-.winter-background{position:fixed;z-index:-1;inset:0;background:url('/static/images/winterheuvel.svg') center center/cover no-repeat;pointer-events:none}
+.home-body,.tv-body{position:relative;isolation:isolate;min-height:100vh;height:100vh;overflow:hidden;background-color:#08152b;background-image:url('/static/lindenheuvel-bg.png');background-position:center;background-size:cover;background-repeat:no-repeat}
 .snowfield{z-index:1}
-.home-hero{position:absolute;z-index:2;top:3.5vh;left:50%;width:min(1200px,96vw);max-width:none;margin:0;padding:0 20px;transform:translateX(-50%);text-align:center}
+.home-hero{position:absolute;z-index:2;bottom:4%;left:50%;width:min(600px,94vw);max-width:none;margin:0;padding:0;transform:translateX(-50%);text-align:center}
 .home-hero h1{position:relative;margin:0;color:#fff4d2;font-family:"Comic Sans MS","Chalkboard SE",cursive;font-size:clamp(2.35rem,6.2vw,5.5rem);font-weight:900;line-height:1.04;letter-spacing:.015em;text-shadow:0 4px 0 #873c50,0 8px 24px #020a18,0 0 28px #f1c96b66}
 .home-hero h1::before,.home-hero h1::after{position:absolute;top:10%;color:#ffe28d;font-family:serif;font-size:.35em;text-shadow:0 0 14px #ffe28d99;content:"✦"}
 .home-hero h1::before{left:2%}
 .home-hero h1::after{right:2%;content:"❄"}
 .home-hero>p{margin:14px auto 0;color:#fff9e9;font-size:clamp(1rem,2.1vw,1.45rem);font-weight:650;line-height:1.35;text-shadow:0 2px 12px #020a18}
-.home-links{justify-content:center;gap:14px;margin:20px auto 0}
+.home-links{justify-content:center;gap:14px;margin:0 auto}
 .home-link{display:inline-flex;align-items:center;justify-content:center;min-width:170px;margin:0;padding:12px 24px;border:1px solid #fff0c480;border-radius:999px;background:#f2c879;color:#17233a!important;font-size:1.08rem;font-weight:800;text-decoration:none;box-shadow:0 5px 18px #020a1866;transition:transform .18s ease,background .18s ease}
 .home-link:hover{transform:translateY(-2px);background:#ffe5a0}
-.tv{position:relative;z-index:2;width:100%;height:100vh;min-height:0;margin:0;padding:2vh 4vw;gap:.45vh;overflow:hidden}
-.tv h1{max-width:84vw;margin:0;font-size:clamp(1.6rem,3.8vw,3rem);line-height:1.08;text-shadow:0 3px 14px #061426}
+.tv{position:relative;z-index:2;width:100%;max-width:none;height:100vh;min-height:0;margin:0;padding:0;overflow:hidden}
+.tv-game-panel{position:absolute;z-index:2;top:50%;left:50%;display:flex;width:min(84vw,1300px);max-height:84vh;transform:translate(-50%,-50%);flex-direction:column;align-items:center;gap:.5vh;overflow-y:auto;padding:clamp(18px,3vw,42px);border:1px solid #fff4d266;border-radius:28px;background:#081629e8;box-shadow:0 16px 55px #020a18aa;text-align:center;backdrop-filter:blur(8px)}
 .tv-round,.tv-instruction,#prompt,#countdown{margin:0}
 .tv-round{font-size:clamp(1rem,1.8vw,1.5rem)}
 .tv-instruction{font-size:clamp(1rem,2vw,1.55rem)}
 .tv #prompt{max-width:90vw;margin:.18em auto;font-size:clamp(1.45rem,3.4vw,3.2rem);line-height:1.12}
 .tv #round:empty,.tv #instruction:empty,.tv #prompt:empty,.tv #countdown:empty{display:none}
-.tv-join{gap:4px;margin:4px auto;padding:10px 18px;background:#fffef0ed;box-shadow:0 8px 28px #06142666}
-.tv-join img{width:clamp(145px,19vh,205px);height:auto}
-.lobby-roster{max-height:22vh;overflow:auto;margin:4px auto;padding:6px 12px}
+.tv-join{position:absolute;z-index:4;top:4%;right:4%;width:clamp(150px,17vw,230px);gap:4px;margin:0;padding:10px 14px;background:#fffef0ed;box-shadow:0 8px 28px #06142666}
+.tv-join img{width:min(100%,190px);height:auto}
+.tv-join.compact{position:absolute;top:4%;right:4%;width:112px;padding:8px;margin:0}
+.tv-join.compact img{width:96px}
+.lobby-roster{position:absolute;z-index:4;bottom:3%;left:50%;width:55%;max-width:720px;max-height:22vh;transform:translateX(-50%);overflow:auto;margin:0;padding:6px 12px}
 .tv-choices{gap:8px;margin:4px auto 8px}
 .tv-choice{padding:12px;font-size:clamp(1rem,2.1vw,2rem)}
 .tv-media{max-height:34vh;margin:4px auto}
@@ -80,16 +81,20 @@ body:has(#controls) #scores li{padding:3px}
 .tv-results li{padding:8px;font-size:clamp(.95rem,1.6vw,1.4rem)}
 .tv-intro-player{position:fixed;z-index:0;top:-220px;left:-220px;width:200px;height:200px;aspect-ratio:auto;margin:0;overflow:hidden;border-radius:0;background:transparent;opacity:0;pointer-events:none}
 .tv-intro-player iframe{width:200px;height:200px}
-.intro-music-button{position:fixed;z-index:4;top:14px;right:16px;margin:0;padding:8px 13px;border:1px solid #fff4d266;border-radius:999px;background:#10243bcc;color:#fff4d2;font-size:.85rem;font-weight:700;box-shadow:0 3px 14px #020a1855}
+.intro-music-button{position:fixed;z-index:5;top:auto;right:4%;bottom:4%;margin:0;padding:8px 13px;border:1px solid #fff4d266;border-radius:999px;background:#10243bcc;color:#fff4d2;font-size:.85rem;font-weight:700;box-shadow:0 3px 14px #020a1855}
 .intro-music-button:hover{background:#213b59}
 @media(max-width:700px){
-  .home-hero{top:3vh;padding:0 14px}
+  .home-hero{bottom:4%;padding:0 14px}
   .home-hero h1{font-size:clamp(2.15rem,9vw,4rem)}
   .home-hero h1::before{left:-1%}
   .home-hero h1::after{right:-1%}
   .home-links{flex-direction:row;gap:8px}
   .home-link{min-width:0;flex:1;padding:11px 12px;font-size:.96rem}
-  .tv{padding:10vh 3vw 2vh}
+  .tv-game-panel{width:92vw;max-height:76vh;padding:16px}
+  .tv-join{width:clamp(140px,34vw,175px);padding:8px}
+  .tv-join.compact{width:96px;padding:6px}
+  .tv-join.compact img{width:80px}
+  .lobby-roster{bottom:2%;width:92%;max-height:20vh}
   .tv-join img{width:clamp(125px,22vh,175px)}
-  .intro-music-button{top:8px;right:8px;font-size:.72rem}
+  .intro-music-button{right:4%;bottom:4%;font-size:.72rem}
 }

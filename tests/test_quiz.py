@@ -380,7 +380,11 @@ class QuizApplicationTests(unittest.TestCase):
         admin_page = client.get("/quizmaster").get_data(as_text=True)
         phone_page = client.get("/join").get_data(as_text=True)
         tv_page = client.get("/screen").get_data(as_text=True)
-        self.assertIn(
+        background_image = client.get("/static/lindenheuvel-bg.png")
+        self.assertEqual(background_image.status_code, 200)
+        self.assertEqual(background_image.mimetype, "image/png")
+        self.assertNotIn("<h1", home_page)
+        self.assertNotIn(
             "Glühwein erbij, telefoons in de aanslag: "
             "tijd voor de enige echte kerststrijd!",
             home_page,
@@ -399,6 +403,10 @@ class QuizApplicationTests(unittest.TestCase):
         self.assertIn('id="question-prompt"', phone_page)
         self.assertIn('class="snowfield"', home_page)
         self.assertIn('class="snowfield"', tv_page)
+        self.assertNotIn('class="winter-background"', home_page)
+        self.assertNotIn('class="winter-background"', tv_page)
+        self.assertNotIn('<h1 id="title"', tv_page)
+        self.assertIn('id="game-panel"', tv_page)
         self.assertNotIn("Welkom", tv_page)
         self.assertNotIn("Maak je klaar", tv_page)
         self.assertIn("toggleIntroMusic()", tv_page)

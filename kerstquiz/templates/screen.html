@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="tv-body">
-  <div class="winter-background" aria-hidden="true"></div>
   <div class="snowfield" aria-hidden="true">
     <span>❄</span><span>✦</span><span>❄</span><span>✧</span><span>❄</span>
     <span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span>
@@ -16,12 +15,24 @@
     <div id="intro-player-wrap" class="tv-intro-player"><div id="youtube-player"></div></div>
     <button id="intro-music-button" class="intro-music-button" type="button" onclick="toggleIntroMusic()">▶ Speel willekeurige kerstmuziek</button>
     <p id="intro-music-note" class="media-note" role="status" hidden></p>
-    <h1 id="title">{{ title }}</h1>
-    <p id="round" class="tv-round"></p>
-    <p id="instruction" class="tv-instruction"></p>
-    <h2 id="prompt"></h2>
-    <p id="countdown" class="tv-countdown" aria-live="off"></p>
-    <p id="answer-progress" class="answer-progress" hidden></p>
+    <section id="game-panel" class="tv-game-panel" hidden>
+      <p id="round" class="tv-round"></p>
+      <p id="instruction" class="tv-instruction"></p>
+      <h2 id="prompt"></h2>
+      <p id="countdown" class="tv-countdown" aria-live="off"></p>
+      <p id="answer-progress" class="answer-progress" hidden></p>
+      <div id="choices" class="tv-choices"></div>
+      <img id="image" class="tv-media" alt="Afbeelding bij de vraag" hidden>
+      <p id="image-credit" class="small-note" hidden></p>
+      <video id="video" class="tv-media" controls playsinline hidden></video>
+      <audio id="audio" controls hidden></audio>
+      <p id="music-credit" class="music-credit" hidden></p>
+      <p id="media-note" class="media-note" role="status" hidden></p>
+      <p id="correct-answer" class="tv-correct" hidden></p>
+      <ol id="results" class="tv-results" hidden></ol>
+      <div id="vote-counts" class="vote-counts" hidden></div>
+      <ol id="podium" class="podium" hidden></ol>
+    </section>
     <section id="join-panel" class="tv-join">
       <strong>Scan de QR-code</strong>
       <img id="join-qr" alt="QR-code om deel te nemen">
@@ -30,17 +41,6 @@
       <h2>Deelnemers klaar</h2>
       <ul id="lobby-player-list"></ul>
     </section>
-    <div id="choices" class="tv-choices"></div>
-    <img id="image" class="tv-media" alt="Afbeelding bij de vraag" hidden>
-    <p id="image-credit" class="small-note" hidden></p>
-    <video id="video" class="tv-media" controls playsinline hidden></video>
-    <audio id="audio" controls hidden></audio>
-    <p id="music-credit" class="music-credit" hidden></p>
-    <p id="media-note" class="media-note" role="status" hidden></p>
-    <p id="correct-answer" class="tv-correct" hidden></p>
-    <ol id="results" class="tv-results" hidden></ol>
-    <div id="vote-counts" class="vote-counts" hidden></div>
-    <ol id="podium" class="podium" hidden></ol>
   </main>
 <script>
 const CHRISTMAS_VIDEO_ID='lx79NjzOdz8';
@@ -148,6 +148,8 @@ function render(state){
   const voteCounts=document.querySelector('#vote-counts');
   const answerProgress=document.querySelector('#answer-progress');
   const correctAnswer=document.querySelector('#correct-answer');
+  const gamePanel=document.querySelector('#game-panel');
+  gamePanel.hidden=!q&&state.phase!=='finished';
   const joinPanel=document.querySelector('#join-panel');
   const lobbyRoster=document.querySelector('#lobby-roster');
   const introButton=document.querySelector('#intro-music-button');

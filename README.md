@@ -23,12 +23,14 @@ moeten op hetzelfde wifi-netwerk zitten. De quiz gebruikt geen Kahoot-account.
 
 ### Schermen en rollen
 
-- **Startscherm (`/`)**: de Lindenheuvel in winteravondlicht met de ingangen
-  **Quizmaster** en **Tv-scherm**.
-- **Tv-scherm (`/screen`)**: toont QR-code en lobby. Tijdens de quiz staan hier de
-  volledige vraag, instructie, afbeelding/video/muziek, timer en antwoordvoortgang.
-  Na een vraag verschijnen het juiste antwoord, stemmen per keuze en de uitslag. Aan
-  het einde toont het scherm de top drie.
+- **Startscherm (`/`)**: de beeldvullende achtergrondafbeelding bevat de titel en
+  ondertitel; de ingangen **Quizmaster** en **Tv-scherm** staan onderaan in het midden.
+- **Tv-scherm (`/screen`)**: gebruikt dezelfde beeldvullende achtergrond, met de
+  QR-code rechtsboven en de deelnemerslijst onderaan. Tijdens de quiz staan de
+  volledige vraag en antwoordopties gecentreerd op een leesbare kaart, met instructie,
+  afbeelding/video/muziek, timer en antwoordvoortgang. Na een vraag verschijnen het
+  juiste antwoord, stemmen per keuze en de uitslag. Aan het einde toont het scherm de
+  top drie.
 - **Deelnemersscherm (`/join`)**: naam en beschikbaar avatar bij aanmelden; tijdens een
   actieve vraag de volledige vraagtekst en instructie met de antwoordbediening; daarna
   een wachtmelding en na de ronde de uitslag en plaats.
