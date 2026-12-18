@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kerstquiz
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kerstquiz
+  template:
+    metadata:
+      labels:
+        app: kerstquiz
+    spec:
+      containers:
+        - name: kerstquiz
+          image: kerstquiz-smoke:latest
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          volumeMounts:
+            - name: quiz-settings
+              mountPath: /app/config/settings.json
+              subPath: settings.json
+              readOnly: true
+            - name: quiz-secrets
+              mountPath: /app/config/secrets.json
+              subPath: secrets.json
+              readOnly: true
+      volumes:
+        - name: quiz-settings
+          configMap:
+            name: kerstquiz-config
+            items:
+              - key: settings.json
+                path: settings.json
+        - name: quiz-secrets
+          secret:
+            secretName: kerstquiz-secrets
+            items:
+              - key: secrets.json
+                path: secrets.json
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kerstquiz
+spec:
+  type: LoadBalancer
+  selector:
+    app: kerstquiz
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8000
+      targetPort: http

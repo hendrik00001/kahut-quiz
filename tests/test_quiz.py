@@ -101,6 +101,41 @@ class QuizApplicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "voorbeeldpincode"):
             app_config.load_settings()
 
+    def test_quizmaster_pin_can_be_loaded_from_configured_secret_file(self) -> None:
+        secret_file = Path(self.temp_dir.name) / "cloud-secrets.json"
+        secret_file.write_text(
+            json.dumps({"admin_pin": "cloud-test-pin"}), encoding="utf-8"
+        )
+
+        with patch.dict("os.environ", {"KERSTQUIZ_SECRETS_FILE": str(secret_file)}):
+            settings = app_config.load_settings()
+
+        self.assertEqual(settings["admin_pin"], "cloud-test-pin")
+
+    def test_settings_can_be_loaded_from_configured_file(self) -> None:
+        settings_file = Path(self.temp_dir.name) / "cloud-settings.json"
+        settings_file.write_text(
+            json.dumps(
+                {"host": "0.0.0.0", "port": 8000, "advertise_host": "quiz.example"}
+            ),
+            encoding="utf-8",
+        )
+
+        with patch.dict("os.environ", {"KERSTQUIZ_SETTINGS_FILE": str(settings_file)}):
+            settings = app_config.load_settings()
+
+        self.assertEqual(settings["advertise_host"], "quiz.example")
+
+    def test_cloud_run_join_qr_uses_https_service_host(self) -> None:
+        host = "kerstquiz-example.europe-west4.run.app"
+        with patch.dict("os.environ", {"K_SERVICE": "kerstquiz"}):
+            response = self.app.test_client().get(
+                "/api/join-qr", headers={"Host": host}
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["url"], f"https://{host}/join")
+
     def test_quizmaster_login_is_rate_limited_and_reports_wait(self) -> None:
         now = [100.0]
         client = self.app.test_client()

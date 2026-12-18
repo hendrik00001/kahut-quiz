@@ -1,6 +1,7 @@
 """Laadt instellingen en quizdata uit losse JSON-bestanden."""
 
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,16 +15,19 @@ def load_json(path: Path) -> dict:
 
 
 def load_settings() -> dict:
-    if not SETTINGS_PATH.is_file():
+    settings_path = Path(os.environ.get("KERSTQUIZ_SETTINGS_FILE", SETTINGS_PATH))
+    if not settings_path.is_file():
         raise FileNotFoundError(
+            f"Instellingenbestand ontbreekt: {settings_path}. "
             "Maak config/settings.json op basis van config/settings.example.json "
             "en maak config/secrets.json op basis van config/secrets.example.json."
         )
-    settings = load_json(SETTINGS_PATH)
+    settings = load_json(settings_path)
     if not isinstance(settings, dict):
         raise ValueError("config/settings.json moet een JSON-object bevatten.")
-    if SECRETS_PATH.is_file():
-        secret_values = load_json(SECRETS_PATH)
+    secrets_path = Path(os.environ.get("KERSTQUIZ_SECRETS_FILE", SECRETS_PATH))
+    if secrets_path.is_file():
+        secret_values = load_json(secrets_path)
     else:
         # Backwards compatibility for local installations created before secrets split.
         secret_values = {"admin_pin": settings.pop("admin_pin", "")}

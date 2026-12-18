@@ -10,3 +10,15 @@ logs/*.log
 data/played_questions.json
 data/played_questions.tmp
 .DS_Store
+
+# Terraform state and downloaded providers
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.*
+terraform/crash.log
+terraform/crash.*.log
+terraform-gcp/.terraform/
+terraform-gcp/terraform.tfstate
+terraform-gcp/terraform.tfstate.*
+terraform-gcp/crash.log
+terraform-gcp/crash.*.log

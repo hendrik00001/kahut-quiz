@@ -120,6 +120,104 @@ de firewall. Stop de server met `Ctrl+C`.
 De ingebouwde Flask-server is bedoeld voor een vertrouwd thuisnetwerk, niet voor
 openbaar internet. De verbinding gebruikt HTTP.
 
+### Met Docker
+
+Maak eerst `config/settings.json` en `config/secrets.json` aan op basis van de
+voorbeeldbestanden en vervang de voorbeeldpincode. Stel voor gebruik met telefoons
+`advertise_host` in `settings.json` in op het LAN-IP-adres van de computer waarop Docker
+draait. De pincode en persoonlijke instellingen worden niet in de image opgenomen.
+
+```sh
+docker build -t kerstquiz .
+docker run --name kerstquiz -p 8000:8000 \
+  -v "$PWD/config:/app/config:ro" \
+  kerstquiz
+```
+
+Open `http://localhost:8000`. De standaardinstellingen in de container gebruiken
+poort 8000 en luisteren op alle netwerkinterfaces. Gebruik `docker stop kerstquiz` en
+`docker start -ai kerstquiz` om dezelfde container opnieuw te starten; runtimebestanden
+zoals de vragenhistorie blijven dan in die container bewaard.
+
+### Met Kubernetes (OrbStack)
+
+Maak eerst de configuratiebronnen aan. `settings.json` moet voor telefoonverbindingen
+`advertise_host` op het LAN-IP-adres van de computer met OrbStack hebben staan.
+
+```sh
+kubectl create configmap kerstquiz-config \
+  --from-file=settings.json=config/settings.json
+kubectl create secret generic kerstquiz-secrets \
+  --from-file=secrets.json=config/secrets.json
+kubectl apply -f k8s.yaml
+kubectl get service kerstquiz --watch
+```
+
+Open in OrbStack `http://localhost:8000` (poort `8000`). Controleer met
+`kubectl get service kerstquiz` de LoadBalancer-status; het toegewezen private
+`EXTERNAL-IP` is niet altijd rechtstreeks vanaf de host bereikbaar. De manifest gebruikt
+de lokaal gebouwde image `kerstquiz-smoke:latest` en haalt hem niet van een registry.
+
+De Deployment heeft twee replicas zoals gevraagd. De quizstatus staat momenteel alleen
+in het geheugen van elk proces; de twee pods delen die status dus niet. Dat kan
+deelnemers en quizmaster op verschillende quizstatussen laten uitkomen. Voor een
+daadwerkelijke quiz is één replica nodig, tenzij de app eerst gedeelde statusopslag
+krijgt.
+
+### Uitrollen met Terraform
+
+Voer vanuit de projectmap uit:
+
+```sh
+terraform -chdir=terraform init
+terraform -chdir=terraform plan
+terraform -chdir=terraform apply
+kubectl get service kerstquiz --watch
+```
+
+Terraform gebruikt `~/.kube/config` en leest `config/settings.json` en
+`config/secrets.json` rechtstreeks in. De lokale Terraform-state bevat de secret en
+wordt door `.gitignore` uitgesloten; deel of commit die state niet.
+
+### Uitrollen met Google Cloud Run
+
+`terraform-gcp/main.tf` maakt de Artifact Registry-repository, Secret Manager-secrets,
+Cloud Run-serviceaccount en publieke Cloud Run v2-service aan. Cloud Run mount
+`kerstquiz-settings` als `settings.json` en `kerstquiz-secrets` als `secrets.json`.
+Voeg voor beide secrets een versie toe via de Google Cloud Console: gebruik de inhoud
+van `config/settings.json` voor `kerstquiz-settings` en JSON met een nieuwe, unieke
+quizpincode (bijvoorbeeld `{"admin_pin":"<eigen-pincode>"}`) voor `kerstquiz-secrets`.
+De lokale `config/secrets.json` wordt niet door Terraform of Cloud Build naar Google
+Cloud gestuurd.
+
+Initialiseer Terraform en maak eerst de repository en de Secret Manager-secret aan:
+
+```sh
+terraform -chdir=terraform-gcp init
+terraform -chdir=terraform-gcp apply \
+  -target=google_project_service.apis \
+  -target=google_artifact_registry_repository.kerstquiz \
+  -target=google_secret_manager_secret.settings \
+  -target=google_secret_manager_secret.secrets \
+  -target=google_service_account.kerstquiz
+```
+
+Voeg daarna de twee Secret Manager-versies toe en voer vanuit de projectroot de
+image-build uit:
+
+```sh
+gcloud builds submit \
+  --project=project-b455d5ee-3419-4f87-9a0 \
+  --tag=europe-west4-docker.pkg.dev/project-b455d5ee-3419-4f87-9a0/kerstquiz-repo/kerstquiz:latest \
+  .
+```
+
+Maak de service live met `terraform -chdir=terraform-gcp apply` en lees de URL uit met
+`terraform -chdir=terraform-gcp output -raw service_url`. De Cloud Run-service is publiek
+toegankelijk en schaalt tot maximaal één instance. De Cloud Run-QR-code gebruikt de
+HTTPS-hostnaam van de service. De quizstatus blijft wel vluchtig: een schaal-naar-nul of
+herstart van de instance wist de actieve quiz.
+
 ### Handmatige testvolgorde
 
 1. Open op laptop `/`, `/quizmaster`, `/screen`; controleer of QR-code verschijnt.
