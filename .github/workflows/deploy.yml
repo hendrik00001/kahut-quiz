@@ -1,0 +1,47 @@
+name: Test and deploy to Cloud Run
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+
+      - name: Run tests
+        run: pytest
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/166546950395/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-actions-deploy@project-b455d5ee-3419-4f87-9a0.iam.gserviceaccount.com
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: project-b455d5ee-3419-4f87-9a0
+
+      - name: Build and push image
+        run: gcloud builds submit --tag europe-west4-docker.pkg.dev/project-b455d5ee-3419-4f87-9a0/kerstquiz-repo/kerstquiz:latest .
+
+      - name: Deploy to Cloud Run
+        run: gcloud run deploy kerstquiz --image europe-west4-docker.pkg.dev/project-b455d5ee-3419-4f87-9a0/kerstquiz-repo/kerstquiz:latest --region europe-west4 --quiet
