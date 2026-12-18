@@ -17,7 +17,6 @@
         {% for avatar in avatars %}
         <button class="avatar-choice" type="button" data-avatar="{{ avatar }}" aria-label="Portret {{ avatar_labels[avatar] }}" aria-pressed="false">
           <img src="/static/avatars/{{ avatar }}.svg" alt="">
-          <span class="avatar-name">{{ avatar_labels[avatar] }}</span>
           <small class="taken-label" hidden>Bezet</small>
         </button>
         {% endfor %}

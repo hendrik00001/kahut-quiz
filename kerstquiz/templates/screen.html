@@ -236,14 +236,22 @@ function render(state){
   if(state.phase==='finished'){
     if(!newStage)return;
     round.textContent='🎉 Eindstand 🎉';
-    prompt.textContent='Gefeliciteerd aan onze winnaars!';
+    prompt.textContent='Gefeliciteerd aan onze winnaar!';
     instruction.textContent='';countdown.textContent='';
     podium.hidden=false;
-    state.leaderboard.slice(0,3).forEach((player,index)=>{
-      const item=document.createElement('li'),image=document.createElement('img'),label=document.createElement('span');
+    const podiumOrder=[1,0,2];
+    podiumOrder.forEach(index=>{
+      const player=state.leaderboard[index];
+      if(!player)return;
+      const item=document.createElement('li'),profile=document.createElement('div'),image=document.createElement('img'),label=document.createElement('span'),block=document.createElement('div');
+      item.className=`podium-place podium-place-${index+1}`;
+      profile.className='podium-profile';
       image.className='avatar-mini';image.src=`/static/avatars/${player.avatar}.svg`;image.alt='';
       label.textContent=`${['🥇','🥈','🥉'][index]} ${player.name} — ${player.score} punten`;
-      item.append(image,label);
+      profile.append(image,label);
+      block.className='podium-block';
+      block.textContent=String(index+1);
+      item.append(profile,block);
       podium.append(item);
     });
     return;

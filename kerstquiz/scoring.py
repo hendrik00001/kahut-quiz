@@ -32,11 +32,23 @@ def distance_km(first: dict, second: dict) -> float:
 
 
 def location_points(distance: float, maximum_distance: float, speed: float) -> int:
-    """Give closer location guesses more of the 1,000 available points."""
-    if maximum_distance <= 0 or distance >= maximum_distance:
+    """Score a location or map guess by distance, plus a speed bonus."""
+    del maximum_distance
+    distance = max(0.0, float(distance))
+    if distance <= 2:
+        accuracy_points = 1000
+    elif distance <= 10:
+        accuracy_points = 1000 - (distance - 2) * 25
+    elif distance <= 50:
+        accuracy_points = 800 - (distance - 10) * 10
+    elif distance <= 250:
+        accuracy_points = 400 * (250 - distance) / 200
+    else:
         return 0
-    accuracy = 1 - distance / maximum_distance
-    return round(1000 * accuracy * speed)
+
+    speed_fraction = min(1.0, max(0.0, float(speed)))
+    speed_bonus = round(50 * speed_fraction)
+    return round(accuracy_points) + speed_bonus
 
 
 def score_answer(question: dict, raw_answer: object, speed: float) -> ScoredAnswer:

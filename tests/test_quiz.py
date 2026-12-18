@@ -16,7 +16,7 @@ from kerstquiz.config import load_quiz
 from kerstquiz.deezer import refresh_previews
 from kerstquiz.logging_setup import configure_logging
 from kerstquiz.question_bank import select_game, validate_bank
-from kerstquiz.scoring import score_answer
+from kerstquiz.scoring import location_points, score_answer
 
 
 class QuizApplicationTests(unittest.TestCase):
@@ -333,7 +333,7 @@ class QuizApplicationTests(unittest.TestCase):
         results = self.admin.get("/api/screen-state").json["results"]
         self.assertEqual(results[0]["name"], "Henk")
         self.assertLess(results[0]["difference"], results[1]["difference"])
-        self.assertGreater(results[0]["points"], results[1]["points"])
+        self.assertEqual(results[0]["points"], results[1]["points"])
 
     def test_deezer_refresh_updates_only_a_matching_preview(self) -> None:
         class FakeResponse:
@@ -383,7 +383,7 @@ class QuizApplicationTests(unittest.TestCase):
         page = self.app.test_client().get("/screen").get_data(as_text=True)
         self.assertIn("playOfflineMelody()", page)
 
-    def test_speed_bonus_ranges_from_1000_to_300(self) -> None:
+    def test_speed_multiplier_ranges_from_1_to_0(self) -> None:
         question = {
             "id": "test-speed",
             "type": "multiple_choice",
@@ -398,8 +398,17 @@ class QuizApplicationTests(unittest.TestCase):
         with patch("kerstquiz.state.time.monotonic", return_value=100.0):
             self.assertEqual(self.state.speed_multiplier(), 1.0)
         with patch("kerstquiz.state.time.monotonic", return_value=139.99):
-            self.assertAlmostEqual(self.state.speed_multiplier(), 0.300175)
-        self.assertEqual(score_answer(question, "Goed", 0.3).points, 300)
+            self.assertAlmostEqual(self.state.speed_multiplier(), 0.00025)
+        self.assertEqual(score_answer(question, "Goed", 0.0).points, 0)
+
+    def test_location_points_follow_distance_curve_and_speed_bonus(self) -> None:
+        self.assertEqual(location_points(0, 10000, 1.0), 1050)
+        self.assertEqual(location_points(2, 10000, 1.0), 1050)
+        self.assertEqual(location_points(10, 10000, 1.0), 850)
+        self.assertEqual(location_points(50, 10000, 1.0), 450)
+        self.assertEqual(location_points(250, 10000, 1.0), 50)
+        self.assertEqual(location_points(300, 10000, 1.0), 0)
+        self.assertEqual(location_points(10, 10000, 0.0), 800)
 
     def test_public_views_do_not_leak_answers_or_deezer_search_terms(self) -> None:
         music_question = next(
