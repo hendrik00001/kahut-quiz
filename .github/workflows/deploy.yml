@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 permissions:
   contents: read
   id-token: write
@@ -14,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
 
@@ -30,18 +33,23 @@ jobs:
         run: pytest
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/166546950395/locations/global/workloadIdentityPools/github-pool/providers/github-provider
           service_account: github-actions-deploy@project-b455d5ee-3419-4f87-9a0.iam.gserviceaccount.com
 
       - name: Set up Google Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
+        uses: google-github-actions/setup-gcloud@v3.0.1
         with:
           project_id: project-b455d5ee-3419-4f87-9a0
 
+      - name: Configure Docker authentication
+        run: gcloud auth configure-docker europe-west4-docker.pkg.dev --quiet
+
       - name: Build and push image
-        run: gcloud builds submit --tag europe-west4-docker.pkg.dev/project-b455d5ee-3419-4f87-9a0/kerstquiz-repo/kerstquiz:latest .
+        run: |
+          docker build -t europe-west4-docker.pkg.dev/project-b455d5ee-3419-4f87-9a0/kerstquiz-repo/kerstquiz:latest .
+          docker push europe-west4-docker.pkg.dev/project-b455d5ee-3419-4f87-9a0/kerstquiz-repo/kerstquiz:latest
 
       - name: Deploy to Cloud Run
         run: gcloud run deploy kerstquiz --image europe-west4-docker.pkg.dev/project-b455d5ee-3419-4f87-9a0/kerstquiz-repo/kerstquiz:latest --region europe-west4 --quiet
